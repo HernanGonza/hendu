@@ -1,8 +1,8 @@
-import type { Tx } from '@plataforma/db';
-import * as e from '@plataforma/db';
 import type { Calendario, Consulta } from '@plataforma/domain';
 import type { EstadoConsulta } from '@plataforma/shared';
 import { eq } from 'drizzle-orm';
+import type { Tx } from './cliente';
+import * as e from './esquema';
 
 type FilaConsulta = typeof e.consultas.$inferSelect;
 

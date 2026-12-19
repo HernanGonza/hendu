@@ -17,6 +17,7 @@
     "generar:transiciones": "tsx scripts/generar-transiciones.ts"
   },
   "dependencies": {
+    "@plataforma/domain": "workspace:*",
     "@plataforma/shared": "workspace:*",
     "drizzle-orm": "^0.45.4",
     "postgres": "^4.3.0",

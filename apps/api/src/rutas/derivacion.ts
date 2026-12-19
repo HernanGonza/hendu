@@ -1,4 +1,5 @@
 import * as e from '@plataforma/db';
+import { aDominio, cargarCalendario, guardarConsulta, registrarTransicion } from '@plataforma/db';
 import {
   type Derivacion,
   derivarConsulta,
@@ -13,12 +14,6 @@ import { z } from 'zod';
 import type { Contexto } from '../contexto';
 import { enviarSaliente } from '../entrante';
 import { exigirRol, ROLES_ATENCION, requiereSesion, sesionDe } from '../sesion';
-import {
-  aDominio,
-  cargarCalendario,
-  guardarConsulta,
-  registrarTransicion,
-} from '../util/consultas';
 
 const aDerivacion = (d: typeof e.derivaciones.$inferSelect): Derivacion => ({
   areaId: d.areaId,

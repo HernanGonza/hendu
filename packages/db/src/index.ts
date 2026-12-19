@@ -9,3 +9,4 @@ export {
   withOrg,
 } from './con-org';
 export * from './esquema';
+export * from './repo-consultas';

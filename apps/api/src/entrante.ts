@@ -2,6 +2,13 @@ import type { MensajeEntrante } from '@plataforma/channels';
 import type { Tx } from '@plataforma/db';
 import * as e from '@plataforma/db';
 import {
+  aDominio,
+  cargarCalendario,
+  guardarConsulta,
+  insertarConsulta,
+  registrarTransicion,
+} from '@plataforma/db';
+import {
   type Consulta,
   calcularPlazo,
   crearConsulta,
@@ -22,13 +29,6 @@ import {
   textoMenuDeTemas,
   textoTemaRegistrado,
 } from './textos';
-import {
-  aDominio,
-  cargarCalendario,
-  guardarConsulta,
-  insertarConsulta,
-  registrarTransicion,
-} from './util/consultas';
 
 type EnvioSaliente = {
   conversacionId: string;

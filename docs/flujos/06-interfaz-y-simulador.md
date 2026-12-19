@@ -52,3 +52,18 @@ sembrados están cifrados.
 - Better Auth con TOTP, y alta de usuarios.
 - Qué categorías de Meta descuentan del cupo de avisos (hoy: solo marketing).
 - Importación del padrón, segmentos guardados y programación de avisos.
+
+## Worker (tareas programadas)
+
+`pnpm dev` levanta también `apps/worker`, con BullMQ sobre Valkey. Tres trabajos, organización por organización
+con `withOrg` (un fallo en una no frena a las demás) y todos idempotentes:
+
+| Trabajo | Cada | Qué hace |
+| --- | --- | --- |
+| `vencimientos` | 5 min | Escala las derivadas con el plazo del área vencido. Si una urgente venció fuera del horario, avisa por correo a la administración una sola vez (sin nombres ni contenido) |
+| `cierres` | 15 min | Pasa a Cerrada las Resueltas y Esperando respuesta tras los días configurados |
+| `avisos-areas` | 5 min | Correo al área cuando le derivan una consulta (solo derivaciones de las últimas 48 h, para no inundar en la primera corrida) |
+
+Los avisos ya enviados se recuerdan en `auditoria` (acciones `plazo.aviso_admin` y `derivacion.aviso_area`); si el
+correo falla no se marca y se reintenta en la próxima corrida. Como en la API, el worker se niega a arrancar en
+producción hasta integrar TOTP. La lista de organizaciones activas se lee con el rol `plataforma` (solo ids).

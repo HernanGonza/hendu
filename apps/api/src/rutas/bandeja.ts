@@ -1,5 +1,11 @@
 import * as e from '@plataforma/db';
-import { enmascararDni } from '@plataforma/db';
+import {
+  aDominio,
+  cargarCalendario,
+  enmascararDni,
+  guardarConsulta,
+  registrarTransicion,
+} from '@plataforma/db';
 import {
   type Consulta,
   estaAbierta,
@@ -17,12 +23,6 @@ import { z } from 'zod';
 import type { Contexto } from '../contexto';
 import { enviarSaliente } from '../entrante';
 import { exigirRol, ROLES_ATENCION, requiereSesion, sesionDe } from '../sesion';
-import {
-  aDominio,
-  cargarCalendario,
-  guardarConsulta,
-  registrarTransicion,
-} from '../util/consultas';
 
 const FILTROS = [
   'todas',
