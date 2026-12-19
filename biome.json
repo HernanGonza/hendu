@@ -1,7 +1,9 @@
 {
   "$schema": "./node_modules/@biomejs/biome/configuration_schema.json",
   "vcs": { "enabled": true, "clientKind": "git", "useIgnoreFile": true },
-  "files": { "includes": ["**", "!docs", "!graft", "!.claude", "!pnpm-lock.yaml"] },
+  "files": {
+    "includes": ["**", "!docs", "!graft", "!.claude", "!pnpm-lock.yaml", "!packages/db/migraciones"]
+  },
   "formatter": { "enabled": true, "indentStyle": "space", "indentWidth": 2, "lineWidth": 100 },
   "javascript": {
     "formatter": {
