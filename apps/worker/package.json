@@ -1,0 +1,16 @@
+{
+  "name": "@plataforma/worker",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "dev": "tsx watch --env-file-if-exists=../../.env src/main.ts"
+  },
+  "dependencies": {
+    "@plataforma/shared": "workspace:*"
+  }
+}

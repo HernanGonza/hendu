@@ -1,0 +1,17 @@
+{
+  "name": "@plataforma/db",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "migrate": "echo \"db:migrate llega en el Paso 2\" && exit 1",
+    "seed": "echo \"db:seed llega en el Paso 2\" && exit 1"
+  },
+  "dependencies": {
+    "@plataforma/shared": "workspace:*"
+  }
+}
