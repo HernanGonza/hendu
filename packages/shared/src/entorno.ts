@@ -11,6 +11,14 @@ export const entornoSchema = z.object({
   VALKEY_URL: z.string().url().optional(),
   SMTP_HOST: z.string().min(1).default('localhost'),
   SMTP_PORT: z.coerce.number().int().min(1).max(65535).default(1025),
+  APP_DATABASE_URL: z.string().url().optional(),
+  CLAVE_CIFRADO: z.string().min(16).optional(),
+  CLAVE_HASH: z.string().min(16).optional(),
+  // Solo desarrollo: firma de la sesión de desarrollo y organizaciones del selector de ingreso.
+  SESSION_SECRET: z.string().min(16).default('secreto-de-desarrollo-solo-local'),
+  DEV_ORG_SLUGS: z.string().default(''),
+  WEB_URL: z.string().url().default('http://localhost:5173'),
+  PUBLIC_URL: z.string().url().default('http://localhost:5174'),
 });
 
 export type Entorno = z.infer<typeof entornoSchema>;

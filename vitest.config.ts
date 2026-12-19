@@ -14,7 +14,7 @@ export default defineConfig({
         // PostgreSQL 16 real en un contenedor (Testcontainers). Necesita Docker.
         test: {
           name: 'integracion',
-          include: ['packages/db/test/**/*.integ.test.ts'],
+          include: ['{packages/db,apps/api}/test/**/*.integ.test.ts'],
           globalSetup: ['packages/db/test/global-setup.ts'],
           testTimeout: 60_000,
           hookTimeout: 180_000,

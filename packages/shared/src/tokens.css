@@ -1,0 +1,62 @@
+@import "tailwindcss";
+
+/* Tokens del sistema de diseño. Los de marca se reemplazan al ingresar con la configuración de
+   la organización (ver lib/tema.ts); los neutros y semánticos son fijos y cumplen contraste AA. */
+@theme {
+  --color-principal: #334155;
+  --color-sobre-principal: #ffffff;
+  --color-principal-hover: #2b3645;
+  --color-principal-suave: #e1e4e8;
+  --color-principal-texto: #334155;
+  --color-acento: #0369a1;
+  --color-sobre-acento: #ffffff;
+  --color-acento-suave: #e0eaf0;
+
+  --color-gris-50: #fafaf9;
+  --color-gris-100: #f5f5f4;
+  --color-gris-200: #e7e5e4;
+  --color-gris-300: #d6d3d1;
+  --color-gris-400: #a8a29e;
+  --color-gris-500: #78716c;
+  --color-gris-600: #57534e;
+  --color-gris-700: #44403c;
+  --color-gris-800: #292524;
+  --color-gris-900: #1c1917;
+
+  --color-ok: #166534;
+  --color-ok-suave: #dcfce7;
+  --color-aviso: #92400e;
+  --color-aviso-suave: #fef3c7;
+  --color-peligro: #b91c1c;
+  --color-peligro-suave: #fee2e2;
+  --color-info: #1d4ed8;
+  --color-info-suave: #dbeafe;
+
+  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --radius-control: 0.5rem;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    color: var(--color-gris-900);
+    background: var(--color-gris-50);
+  }
+  body {
+    margin: 0;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-principal-texto);
+    outline-offset: 2px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      /* biome-ignore lint/complexity/noImportantStyles: respeta la preferencia de movimiento reducido del usuario */
+      animation-duration: 0.01ms !important;
+      /* biome-ignore lint/complexity/noImportantStyles: idem */
+      transition-duration: 0.01ms !important;
+    }
+  }
+}

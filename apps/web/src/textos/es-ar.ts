@@ -1,0 +1,92 @@
+// Textos de interfaz en voseo. Las etiquetas de dominio ("afiliado", "padrón"…) NO van acá:
+// salen de `etiquetas_ui` de cada organización.
+export const t = {
+  comun: {
+    cargando: 'Cargando…',
+    guardar: 'Guardar',
+    cancelar: 'Cancelar',
+    cerrar: 'Cerrar',
+    enviar: 'Enviar',
+    volver: 'Volver',
+    reintentar: 'Reintentar',
+    errorGeneral: 'Algo salió mal. Probá de nuevo.',
+    buscar: 'Buscar',
+  },
+  ingreso: {
+    titulo: 'Ingresá a tu organización',
+    organizacion: 'Organización',
+    usuario: 'Usuario',
+    entrar: 'Entrar',
+    aviso: 'Ingreso de desarrollo: sin contraseña. En producción se usa verificación en dos pasos.',
+  },
+  menu: {
+    bandeja: 'Bandeja',
+    avisos: 'Avisos',
+    indicadores: 'Indicadores',
+    configuracion: 'Configuración',
+    salir: 'Salir',
+  },
+  bandeja: {
+    titulo: 'Bandeja',
+    buscar: 'Buscar por nombre o mensaje',
+    vacia: 'No hay conversaciones con este filtro.',
+    sinSeleccion: 'Elegí una conversación para empezar.',
+    filtros: {
+      todas: 'Todas',
+      sin_asignar: 'Sin asignar',
+      urgentes: 'Urgentes',
+      esperando_area: 'Esperando área',
+      esperando_afiliado: 'Esperando respuesta',
+      vencidas: 'Vencidas',
+    },
+    escribir: 'Escribí tu respuesta…',
+    nota: 'Nota interna (no la ve nadie fuera del equipo)',
+    modoRespuesta: 'Responder',
+    modoNota: 'Nota interna',
+    enviar: 'Enviar',
+    guardarNota: 'Guardar nota',
+    reabierta: 'Reabierta',
+    vencida: 'Vencida',
+    sinTema: 'Sin tema todavía',
+    sinVentana:
+      'La ventana de 24 horas se cerró. Solo se puede escribir con una plantilla aprobada.',
+    atajos:
+      'Atajos: J y K para moverte, R para responder, N para nota, D para derivar, E para resolver.',
+    rapidas: 'Escribí / para usar una respuesta rápida',
+    sinRapidas: 'No hay respuestas rápidas que coincidan.',
+  },
+  estados: {
+    nueva: 'Nueva',
+    en_atencion: 'En atención',
+    derivada: 'Derivada',
+    respuesta_area: 'Respuesta del área',
+    esperando_afiliado: 'Esperando respuesta',
+    escalada: 'Escalada',
+    resuelta: 'Resuelta',
+    cerrada: 'Cerrada',
+  },
+  prioridades: { normal: 'Normal', urgente: 'Urgente' },
+  canales: { whatsapp: 'WhatsApp', instagram: 'Instagram', messenger: 'Messenger' },
+  ventana: {
+    abierta: (txt: string) => `Ventana abierta · quedan ${txt}`,
+    porCerrar: (txt: string) => `Se cierra pronto · quedan ${txt}`,
+    cerrada: 'Ventana cerrada',
+    extendida: (txt: string) => `Ventana extendida · quedan ${txt}`,
+  },
+  simulador: {
+    titulo: 'Simulador de canales',
+    descripcion:
+      'Enviá mensajes de prueba como si los hubiera mandado un afiliado. No se usa ningún servicio externo.',
+    canal: 'Canal',
+    contacto: 'Identificador del contacto',
+    perfil: 'Nombre del perfil',
+    mensaje: 'Mensaje',
+    enviar: 'Enviar mensaje simulado',
+    enviado: 'Mensaje simulado enviado',
+  },
+  temas: {
+    titulo: 'Tema de la organización',
+    descripcion:
+      'Así se ven los componentes con cada tema de ejemplo. El texto sobre el color principal cumple contraste AA.',
+  },
+} as const;
