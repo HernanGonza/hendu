@@ -10,6 +10,8 @@
     "typecheck": "tsc --noEmit -p tsconfig.json"
   },
   "dependencies": {
-    "@plataforma/shared": "workspace:*"
+    "@plataforma/shared": "workspace:*",
+    "date-fns": "^4.4.0",
+    "date-fns-tz": "^3.2.0"
   }
 }
