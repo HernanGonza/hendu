@@ -1,30 +1,46 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { CheckCircle2, Send, StickyNote } from 'lucide-react';
+import { ArrowLeft, CheckCircle2, PanelRight, Send } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { ContadorVentana } from '../componentes/contador-ventana';
 import { Boton } from '../componentes/ui/boton';
-import { Etiqueta, InsigniaEstado } from '../componentes/ui/insignias';
+import { Folio } from '../componentes/ui/folio';
+import { Sello } from '../componentes/ui/sello';
 import { avisoBreve, mostrarError } from '../lib/alertas';
 import { api } from '../lib/api';
 import { cn } from '../lib/clases';
 import { useSesion } from '../lib/sesion';
-import { fechaCorta } from '../lib/tiempo';
+import { fechaCorta, horaCorta } from '../lib/tiempo';
 import { t } from '../textos/es-ar';
 import { DialogoDerivar, PanelRevision, useRefrescar, useResolver } from './acciones-consulta';
+import { folioDe } from './atencion-piezas';
 import type { DetalleConversacion, ItemBandeja, RespuestaRapida } from './tipos';
 
 type Entrada =
-  | { tipo: 'mensaje'; en: string; datos: DetalleConversacion['mensajes'][number] }
-  | { tipo: 'nota'; en: string; datos: DetalleConversacion['notas'][number] };
+  | { tipo: 'mensaje'; clave: string; en: string; datos: DetalleConversacion['mensajes'][number] }
+  | { tipo: 'nota'; clave: string; en: string; datos: DetalleConversacion['notas'][number] }
+  | {
+      tipo: 'area';
+      clave: string;
+      en: string;
+      datos: { texto: string; area: string | null; folio: number };
+    };
+
+const Kbd = ({ children }: { children: React.ReactNode }) => <kbd className="kbd">{children}</kbd>;
+const TACTIL = 'max-md:h-11 max-md:min-w-11';
 
 export function Conversacion({
   detalle,
   item,
+  alVolver,
+  alVerFicha,
 }: {
   detalle: DetalleConversacion;
   item?: ItemBandeja;
+  alVolver?: () => void;
+  alVerFicha?: () => void;
 }) {
   const { organizacion, usuario } = useSesion();
+  const zona = organizacion.zonaHoraria;
   const cliente = useQueryClient();
   const [texto, setTexto] = useState('');
   const [modoNota, setModoNota] = useState(false);
@@ -39,11 +55,30 @@ export function Conversacion({
   const entradas = useMemo<Entrada[]>(
     () =>
       [
-        ...detalle.mensajes.map((m): Entrada => ({ tipo: 'mensaje', en: m.creadoEn, datos: m })),
-        ...detalle.notas.map((n): Entrada => ({ tipo: 'nota', en: n.creadoEn, datos: n })),
+        ...detalle.mensajes.map(
+          (m): Entrada => ({ tipo: 'mensaje', clave: m.id, en: m.creadoEn, datos: m }),
+        ),
+        ...detalle.notas.map(
+          (n): Entrada => ({ tipo: 'nota', clave: n.id, en: n.creadoEn, datos: n }),
+        ),
+        ...detalle.consultas.flatMap((c): Entrada[] =>
+          c.derivacion?.respuesta && c.derivacion.respondidaEn
+            ? [
+                {
+                  tipo: 'area',
+                  clave: `area-${c.derivacion.id}`,
+                  en: c.derivacion.respondidaEn,
+                  datos: { texto: c.derivacion.respuesta, area: c.area, folio: folioDe(c.id) },
+                },
+              ]
+            : [],
+        ),
       ].sort((a, b) => a.en.localeCompare(b.en)),
-    [detalle.mensajes, detalle.notas],
+    [detalle.mensajes, detalle.notas, detalle.consultas],
   );
+
+  // Lo que ya estaba al abrir no se anima; lo que llega después se asienta.
+  const iniciales = useRef<Set<string>>(new Set(entradas.map((e) => e.clave)));
 
   const cantidad = entradas.length;
   // biome-ignore lint/correctness/useExhaustiveDependencies: baja al final cuando cambia la cantidad de entradas
@@ -62,11 +97,13 @@ export function Conversacion({
   );
   const puedeDerivar = activa !== undefined;
   const refrescar = useRefrescar();
+  const referencia = activa ?? detalle.consultas[detalle.consultas.length - 1];
+
   async function enlace() {
     try {
       await api(`/conversaciones/${detalle.conversacion.id}/enlace-validacion`, { cuerpo: {} });
       await refrescar();
-      await avisoBreve('Enlace de validación enviado por el chat');
+      await avisoBreve(t.atencion.enlaceEnviado);
     } catch (e) {
       await mostrarError(e instanceof Error ? e.message : t.comun.errorGeneral);
     }
@@ -76,7 +113,7 @@ export function Conversacion({
     try {
       await api(`/consultas/${activa.id}/tomar`, { cuerpo: {} });
       await refrescar();
-      await avisoBreve('Ahora la consulta está a tu cargo');
+      await avisoBreve(t.atencion.tomada);
     } catch (e) {
       await mostrarError(e instanceof Error ? e.message : t.comun.errorGeneral);
     }
@@ -138,93 +175,151 @@ export function Conversacion({
   const bloqueado = !modoNota && (!puedeEscribir || !consultaAbierta);
   const puedeEnviar =
     texto.trim() !== '' && !bloqueado && !enviar.isPending && !texto.startsWith('/');
+  const nombre =
+    detalle.afiliado?.nombre ?? detalle.contacto.nombrePerfil ?? t.atencion.contactoSinNombre;
 
   return (
-    <div className="flex h-full flex-col">
-      <header className="flex items-center justify-between gap-3 border-b border-gris-200 bg-white px-4 py-3">
-        <div className="min-w-0">
-          <h1 className="truncate text-base font-semibold">
-            {detalle.afiliado?.nombre ?? detalle.contacto.nombrePerfil ?? 'Contacto sin nombre'}
-          </h1>
-          <p className="text-xs text-gris-600">
-            {t.canales[detalle.conversacion.canal]}
-            {detalle.contacto.validado ? ' · identidad validada' : ' · sin validar'}
-          </p>
-        </div>
-        <div className="flex items-center gap-3">
-          {item ? <InsigniaEstado estado={item.consulta.estado} /> : null}
-          <ContadorVentana restanteMs={detalle.ventana.restanteMs} nivel={detalle.ventana.nivel} />
-          {!detalle.contacto.validado ? (
-            <Boton variante="secundario" tamano="sm" onClick={() => void enlace()}>
-              Enviar enlace de validación
-            </Boton>
-          ) : null}
-          {activa ? (
-            <>
-              {activa.responsableId !== usuario.id ? (
-                <Boton variante="secundario" tamano="sm" onClick={() => void tomar()}>
-                  Tomar consulta
-                </Boton>
+    <div className="flex h-full min-h-0 flex-col">
+      <header className="shrink-0 px-4 pt-4 md:px-6">
+        {alVolver ? (
+          <button
+            type="button"
+            onClick={alVolver}
+            className="mb-2 inline-flex h-11 items-center gap-1.5 text-[13px] text-tinta-suave hover:text-tinta"
+          >
+            <ArrowLeft className="size-4" strokeWidth={1.5} aria-hidden />
+            {t.atencion.volverALista}
+          </button>
+        ) : null}
+        <div className="doble-regla mb-2 flex flex-wrap items-end justify-between gap-x-4 gap-y-3 pb-3">
+          <div className="min-w-0">
+            <div className="folio mb-1 flex flex-wrap items-center gap-x-3">
+              {referencia ? (
+                <Folio
+                  numero={folioDe(referencia.id)}
+                  hora={horaCorta(referencia.creadaEn, zona)}
+                />
               ) : null}
+              <span>
+                {t.canales[detalle.conversacion.canal]} ·{' '}
+                {detalle.contacto.validado ? t.atencion.validada : t.atencion.sinValidar}
+              </span>
+            </div>
+            <h1 className="truncate font-display text-[22px] leading-tight text-tinta">{nombre}</h1>
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            {item ? <Sello estado={item.consulta.estado} /> : null}
+            {alVerFicha ? (
+              <Boton variante="fantasma" tamano="sm" className={TACTIL} onClick={alVerFicha}>
+                <PanelRight className="size-4" strokeWidth={1.5} aria-hidden />
+                {t.atencion.verFicha}
+              </Boton>
+            ) : null}
+            {!detalle.contacto.validado ? (
               <Boton
                 variante="secundario"
                 tamano="sm"
-                disabled={!puedeDerivar}
-                onClick={() => setDerivando(true)}
+                className={TACTIL}
+                onClick={() => void enlace()}
               >
-                <Send className="size-4" aria-hidden />
-                Derivar
+                {t.atencion.enlaceValidacion}
               </Boton>
-              <Boton variante="secundario" tamano="sm" onClick={() => void resolver()}>
-                <CheckCircle2 className="size-4" aria-hidden />
-                Resolver
-              </Boton>
-            </>
-          ) : null}
+            ) : null}
+            {activa ? (
+              <>
+                {activa.responsableId !== usuario.id ? (
+                  <Boton
+                    variante="secundario"
+                    tamano="sm"
+                    className={TACTIL}
+                    onClick={() => void tomar()}
+                  >
+                    {t.atencion.tomar}
+                  </Boton>
+                ) : null}
+                <Boton
+                  variante="secundario"
+                  tamano="sm"
+                  className={TACTIL}
+                  disabled={!puedeDerivar}
+                  onClick={() => setDerivando(true)}
+                >
+                  <Send className="size-4" strokeWidth={1.5} aria-hidden />
+                  {t.atencion.derivar}
+                </Boton>
+                <Boton
+                  variante="principal"
+                  tamano="sm"
+                  className={TACTIL}
+                  onClick={() => void resolver()}
+                >
+                  <CheckCircle2 className="size-4" strokeWidth={1.5} aria-hidden />
+                  {t.atencion.resolver}
+                </Boton>
+              </>
+            ) : null}
+          </div>
         </div>
       </header>
 
-      <div className="min-h-0 flex-1 space-y-3 overflow-auto p-4" role="log" aria-label="Mensajes">
-        {entradas.map((e) =>
-          e.tipo === 'nota' ? (
+      <div
+        className="min-h-0 flex-1 space-y-3 overflow-auto px-4 py-4 md:px-6"
+        role="log"
+        aria-live="polite"
+        aria-label="Mensajes"
+      >
+        {entradas.map((e) => {
+          const anim = iniciales.current.has(e.clave) ? '' : 'animar-asentar';
+          if (e.tipo === 'nota') {
+            return (
+              <div key={e.clave} className={cn('rayado border border-linea px-3.5 py-2.5', anim)}>
+                <p className="folio mb-1 flex flex-wrap gap-x-2">
+                  <span>{t.atencion.notaRotulo}</span>
+                  <span>
+                    {e.datos.autor ?? t.atencion.equipo} · {fechaCorta(e.en, zona)}
+                  </span>
+                </p>
+                <p className="whitespace-pre-wrap text-sm">{e.datos.texto}</p>
+              </div>
+            );
+          }
+          if (e.tipo === 'area') {
+            return (
+              <div key={e.clave} className={cn('border-y border-tinta py-2.5', anim)}>
+                <div className="mb-1.5 flex flex-wrap items-center gap-x-3 gap-y-1">
+                  <Sello chico tono="info">
+                    {t.estados.respuesta_area}
+                  </Sello>
+                  <span className="folio">
+                    {e.datos.area ?? t.atencion.revision.areaGenerico} · N.º{' '}
+                    {String(e.datos.folio).padStart(4, '0')} · {fechaCorta(e.en, zona)}
+                  </span>
+                </div>
+                <p className="whitespace-pre-wrap text-sm">{e.datos.texto}</p>
+              </div>
+            );
+          }
+          const saliente = e.datos.direccion === 'saliente';
+          return (
             <div
-              key={e.datos.id}
-              className="mx-auto max-w-[80%] rounded-lg border border-aviso/30 bg-aviso-suave p-3 text-sm"
-            >
-              <p className="mb-1 flex items-center gap-1 text-xs font-semibold text-aviso">
-                <StickyNote className="size-3.5" aria-hidden />
-                {t.bandeja.modoNota} · {e.datos.autor ?? 'Equipo'} ·{' '}
-                {fechaCorta(e.en, organizacion.zonaHoraria)}
-              </p>
-              <p className="whitespace-pre-wrap">{e.datos.texto}</p>
-            </div>
-          ) : (
-            <div
-              key={e.datos.id}
-              className={cn(
-                'flex',
-                e.datos.direccion === 'saliente' ? 'justify-end' : 'justify-start',
-              )}
+              key={e.clave}
+              className={cn('flex', saliente ? 'justify-end' : 'justify-start', anim)}
             >
               <div
                 className={cn(
-                  'max-w-[75%] rounded-2xl px-3.5 py-2 text-sm shadow-sm',
-                  e.datos.direccion === 'saliente'
-                    ? 'bg-principal text-sobre-principal'
-                    : 'bg-white text-gris-900',
+                  'max-w-[88%] rounded-[2px] px-3.5 py-2 text-sm md:max-w-[70%]',
+                  saliente ? 'bg-papel-3' : 'border border-linea',
                 )}
               >
                 {e.datos.origen === 'sistema' ? (
-                  <p className="mb-0.5 text-xs font-semibold opacity-80">Mensaje automático</p>
+                  <p className="folio mb-1">{t.atencion.mensajeAutomatico}</p>
                 ) : null}
                 <p className="whitespace-pre-wrap">{e.datos.texto}</p>
-                <p className="mt-1 text-right text-[11px] opacity-75">
-                  {fechaCorta(e.en, organizacion.zonaHoraria)}
-                </p>
+                <p className="folio mt-1 text-right">{fechaCorta(e.en, zona)}</p>
               </div>
             </div>
-          ),
-        )}
+          );
+        })}
         <div ref={fin} />
       </div>
 
@@ -234,55 +329,70 @@ export function Conversacion({
       {activa ? (
         <DialogoDerivar consulta={activa} abierto={derivando} alCambiar={setDerivando} />
       ) : null}
-      <footer className="border-t border-gris-200 bg-white p-3">
-        <fieldset className="mb-2 flex items-center gap-2" aria-label="Tipo de mensaje">
-          {[false, true].map((nota) => (
-            <button
-              key={String(nota)}
-              type="button"
-              aria-pressed={modoNota === nota}
-              onClick={() => setModoNota(nota)}
-              className={cn(
-                'rounded-full px-3 py-1 text-xs font-semibold',
-                modoNota === nota
-                  ? 'bg-principal text-sobre-principal'
-                  : 'bg-gris-200 text-gris-700 hover:bg-gris-300',
-              )}
-            >
-              {nota ? t.bandeja.modoNota : t.bandeja.modoRespuesta}
-            </button>
-          ))}
-          {modoNota ? <Etiqueta tono="aviso">No sale al canal</Etiqueta> : null}
-        </fieldset>
+      <footer className="shrink-0 border-t border-tinta bg-papel px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] md:px-6">
+        <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+          <fieldset
+            className="flex items-center border border-linea"
+            aria-label={t.atencion.tipoMensaje}
+          >
+            {[false, true].map((nota) => (
+              <button
+                key={String(nota)}
+                type="button"
+                aria-pressed={modoNota === nota}
+                onClick={() => setModoNota(nota)}
+                className={cn(
+                  'h-8 px-3 text-[13px] max-md:h-11',
+                  modoNota === nota
+                    ? 'bg-papel-3 font-semibold text-principal-texto shadow-[inset_0_-2px_0_var(--color-principal-texto)]'
+                    : 'text-tinta-suave hover:bg-papel-2',
+                )}
+              >
+                {nota ? t.bandeja.modoNota : t.bandeja.modoRespuesta}
+              </button>
+            ))}
+          </fieldset>
+          <div className="flex items-center gap-3">
+            {modoNota ? (
+              <Sello chico tono="aviso">
+                {t.atencion.notaNoSale}
+              </Sello>
+            ) : null}
+            <ContadorVentana
+              restanteMs={detalle.ventana.restanteMs}
+              nivel={detalle.ventana.nivel}
+            />
+          </div>
+        </div>
         {bloqueado ? (
-          <p className="mb-2 rounded-control bg-aviso-suave p-2 text-sm text-aviso">
-            {!puedeEscribir ? t.bandeja.sinVentana : 'La consulta está resuelta o cerrada.'}
+          <p className="mb-2 border border-aviso px-3 py-2 text-[13px] text-aviso">
+            {!puedeEscribir ? t.bandeja.sinVentana : t.atencion.bloqueada}
           </p>
         ) : null}
         <div className="relative">
           {sugerencias.length > 0 ? (
             <ul
-              className="absolute bottom-full mb-2 w-full overflow-hidden rounded-control border border-gris-300 bg-white shadow-lg"
-              aria-label="Respuestas rápidas"
+              className="absolute bottom-full mb-2 w-full border border-tinta bg-papel shadow-canto"
+              aria-label={t.atencion.rapidasTitulo}
             >
               {sugerencias.map((r) => (
-                <li key={r.id}>
+                <li key={r.id} className="border-b border-linea last:border-b-0">
                   <button
                     type="button"
-                    className="block w-full px-3 py-2 text-left text-sm hover:bg-principal-suave"
+                    className="block min-h-11 w-full px-3 py-2 text-left text-sm hover:bg-papel-2"
                     onClick={() => {
                       setTexto(r.texto);
                       campo.current?.focus();
                     }}
                   >
-                    <span className="font-semibold">/{r.atajo}</span>{' '}
-                    <span className="text-gris-600">{r.texto.slice(0, 80)}</span>
+                    <span className="font-mono text-[13px] font-medium">/{r.atajo}</span>{' '}
+                    <span className="text-tinta-suave">{r.texto.slice(0, 80)}</span>
                   </button>
                 </li>
               ))}
             </ul>
           ) : texto.startsWith('/') ? (
-            <p className="absolute bottom-full mb-2 w-full rounded-control border border-gris-300 bg-white p-2 text-sm text-gris-600 shadow-lg">
+            <p className="absolute bottom-full mb-2 w-full border border-tinta bg-papel p-2 text-[13px] text-tinta-suave shadow-canto">
               {t.bandeja.sinRapidas}
             </p>
           ) : null}
@@ -299,19 +409,33 @@ export function Conversacion({
             disabled={bloqueado}
             placeholder={modoNota ? t.bandeja.nota : t.bandeja.escribir}
             aria-label={modoNota ? t.bandeja.nota : t.bandeja.escribir}
-            className="w-full resize-none rounded-control border border-gris-300 p-3 text-sm placeholder:text-gris-500 disabled:bg-gris-100"
+            className={cn(
+              'w-full resize-none rounded-[2px] border border-linea border-b-tinta-suave bg-papel p-3 text-sm text-tinta placeholder:text-tinta-suave hover:border-b-tinta focus-visible:border-b-principal-texto disabled:bg-papel-2',
+              modoNota && 'rayado',
+            )}
           />
         </div>
-        <div className="mt-2 flex items-center justify-between gap-3">
-          <p className="text-xs text-gris-600">{t.bandeja.rapidas}</p>
+        <div className="mt-2 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+          <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-tinta-suave">
+            <span className="font-mono tabular-nums">{t.atencion.caracteres(texto.length)}</span>
+            <span className="max-md:hidden">
+              <Kbd>Ctrl</Kbd> <Kbd>Enter</Kbd> {t.atencion.atajoEnviar}
+            </span>
+            <span className="max-lg:hidden">
+              <Kbd>R</Kbd> {t.atencion.atajoResponder} · <Kbd>N</Kbd> {t.atencion.atajoNota} ·{' '}
+              <Kbd>D</Kbd> {t.atencion.atajoDerivar} · <Kbd>E</Kbd> {t.atencion.atajoResolver} ·{' '}
+              <Kbd>J</Kbd> <Kbd>K</Kbd> {t.atencion.atajoMover}
+            </span>
+          </p>
           <Boton
+            className="max-md:h-11"
             disabled={!puedeEnviar}
+            cargando={enviar.isPending}
             onClick={() => enviar.mutate({ texto: texto.trim(), nota: modoNota })}
           >
             {modoNota ? t.bandeja.guardarNota : t.bandeja.enviar}
           </Boton>
         </div>
-        <p className="mt-2 text-xs text-gris-500">{t.bandeja.atajos}</p>
       </footer>
     </div>
   );

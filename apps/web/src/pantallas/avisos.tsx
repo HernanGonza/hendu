@@ -2,12 +2,17 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { Boton } from '../componentes/ui/boton';
 import { Campo, Entrada, Selector } from '../componentes/ui/campos';
-import { Etiqueta } from '../componentes/ui/insignias';
-import { avisoBreve, confirmar, mostrarError } from '../lib/alertas';
+import { Dialogo } from '../componentes/ui/dialogo';
+import { EncabezadoPanel } from '../componentes/ui/encabezado-panel';
+import { Esqueleto, EstadoError, EstadoVacio } from '../componentes/ui/estados';
+import { avisar } from '../componentes/ui/notificaciones';
+import { Sello } from '../componentes/ui/sello';
 import { api } from '../lib/api';
 import { useEtiquetas } from '../lib/etiquetas';
 import { useSesion } from '../lib/sesion';
 import { fechaCorta } from '../lib/tiempo';
+import { t } from '../textos/es-ar';
+import { MarcasDeRegistro, ReglaMedida } from './avisos-medida';
 
 type Datos = {
   cupo: { mensual: number; usados: number; restante: number };
@@ -30,8 +35,10 @@ type Datos = {
 };
 type Previa = { total: number; conPermiso: number; sinPermiso: number; cupo: Datos['cupo'] };
 
+const MAX_CARACTERES = 1024;
 const vista = (cuerpo: string, nombre: string, valor: string) =>
   cuerpo.replace('{{1}}', nombre).replace('{{2}}', valor || '…');
+const num = (n: number) => new Intl.NumberFormat('es-AR').format(n);
 
 export function Avisos() {
   const { organizacion } = useSesion();
@@ -42,6 +49,7 @@ export function Avisos() {
   const [plantillaId, setPlantillaId] = useState('');
   const [valor, setValor] = useState('');
   const [zona, setZona] = useState('');
+  const [confirmando, setConfirmando] = useState(false);
   const previa = useQuery({
     queryKey: ['avisos-previa', zona],
     queryFn: () => api<Previa>(`/avisos/previa${zona ? `?zona=${encodeURIComponent(zona)}` : ''}`),
@@ -57,155 +65,265 @@ export function Avisos() {
       await cliente.invalidateQueries({ queryKey: ['avisos-previa'] });
       setTitulo('');
       setValor('');
-      await avisoBreve(`Aviso enviado a ${r.enviados} personas`);
+      avisar.success(t.vacio.avisoEnviado, {
+        description: `Aviso enviado a ${r.enviados} personas`,
+      });
     },
-    onError: (e) => void mostrarError(e instanceof Error ? e.message : 'Algo salió mal.'),
+    onError: (e) =>
+      avisar.error(t.error.titulo, {
+        description: e instanceof Error ? e.message : t.comun.errorGeneral,
+      }),
   });
-  if (!datos.data) return <p className="p-6 text-gris-600">Cargando…</p>;
+
+  const encabezado = (
+    <div className="shrink-0 px-4 pt-4 @3xl:px-6 @3xl:pt-5">
+      <EncabezadoPanel titulo={t.avisos.titulo} descripcion={t.avisos.descripcion} />
+    </div>
+  );
+  if (datos.isError)
+    return (
+      <div className="flex h-full w-full flex-col">
+        {encabezado}
+        <EstadoError alReintentar={() => void datos.refetch()} />
+      </div>
+    );
+  if (!datos.data)
+    return (
+      <div className="flex h-full w-full flex-col" aria-busy>
+        {encabezado}
+        <div className="grid gap-8 p-4 @3xl:grid-cols-2 @3xl:px-6">
+          <Esqueleto lineas={6} />
+          <Esqueleto className="h-64" />
+        </div>
+      </div>
+    );
+
   const { cupo } = datos.data;
   const costoCupo = plantilla?.categoria === 'marketing' ? (previa.data?.conPermiso ?? 0) : 0;
   const excede = costoCupo > cupo.restante;
-
-  async function pedirConfirmacion() {
-    const ok = await confirmar({
-      titulo: `¿Enviar el aviso a ${previa.data?.conPermiso ?? 0} personas?`,
-      texto: 'Una vez enviado no se puede deshacer.',
-      confirmar: 'Enviar aviso',
-    });
-    if (ok) enviar.mutate();
-  }
+  const texto = plantilla ? vista(plantilla.cuerpo, 'Ana', valor) : '';
+  const deshabilitado =
+    !titulo.trim() ||
+    !plantillaId ||
+    !valor.trim() ||
+    excede ||
+    enviar.isPending ||
+    !previa.data?.conPermiso;
 
   return (
-    <div className="mx-auto h-full max-w-6xl overflow-auto p-6">
-      <h1 className="mb-4 text-2xl font-semibold">Avisos</h1>
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
-        <section className="space-y-4 rounded-xl border border-gris-200 bg-white p-5">
-          <h2 className="font-semibold">Nuevo aviso</h2>
-          <Campo etiqueta="Título interno">
-            <Entrada value={titulo} onChange={(e) => setTitulo(e.target.value)} />
-          </Campo>
-          <Campo etiqueta="Plantilla aprobada">
-            <Selector value={plantillaId} onChange={(e) => setPlantillaId(e.target.value)}>
-              <option value="" disabled>
-                Elegí una plantilla
-              </option>
-              {datos.data.plantillas.map((p) => (
-                <option key={p.id} value={p.id}>
-                  {p.nombreMeta} ({p.categoria})
-                </option>
-              ))}
-            </Selector>
-          </Campo>
-          <Campo etiqueta="Dato del aviso (fecha, enlace…)">
-            <Entrada value={valor} onChange={(e) => setValor(e.target.value)} />
-          </Campo>
-          <Campo etiqueta={`Grupo (por ${et.delegacion})`}>
-            <Selector value={zona} onChange={(e) => setZona(e.target.value)}>
-              <option value="">Todo el {et.padron}</option>
-              {datos.data.zonas.map((z) => (
-                <option key={z} value={z}>
-                  {z}
-                </option>
-              ))}
-            </Selector>
-          </Campo>
-          <div className="rounded-control bg-gris-100 p-3 text-sm" aria-live="polite">
-            {previa.data ? (
-              <>
-                <p>
-                  Recibirán el aviso <strong>{previa.data.conPermiso}</strong> personas. Quedan
-                  afuera <strong>{previa.data.sinPermiso}</strong> que no dieron permiso para
-                  recibir avisos.
-                </p>
-                {costoCupo > 0 ? (
-                  <p className="mt-1">Este aviso usa {costoCupo} del cupo mensual.</p>
-                ) : null}
-                {excede ? (
-                  <p className="mt-1 font-semibold text-peligro">
-                    No alcanza el cupo del mes para este grupo.
+    <div className="flex h-full w-full min-w-0 flex-col">
+      {encabezado}
+      <div className="min-h-0 flex-1 overflow-auto px-4 py-4 @3xl:px-6">
+        <div className="grid gap-x-10 gap-y-10 @3xl:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
+          <section aria-labelledby="aviso-nuevo" className="min-w-0">
+            <h2
+              id="aviso-nuevo"
+              className="mb-1 flex items-baseline gap-3 font-display text-[22px] text-tinta"
+            >
+              <span className="folio">01</span>
+              {t.avisos.nuevo}
+            </h2>
+            <div className="grid divide-y divide-linea border-y border-tinta @4xl:grid-cols-2 @4xl:divide-y-0 @4xl:gap-x-8">
+              <div className="py-4 @4xl:col-span-2 @4xl:border-b @4xl:border-linea">
+                <Campo etiqueta={t.avisos.tituloInterno}>
+                  <Entrada value={titulo} onChange={(e) => setTitulo(e.target.value)} />
+                </Campo>
+              </div>
+              <div className="py-4">
+                <Campo etiqueta={t.avisos.plantilla}>
+                  <Selector value={plantillaId} onChange={(e) => setPlantillaId(e.target.value)}>
+                    <option value="" disabled>
+                      {t.avisos.elegirPlantilla}
+                    </option>
+                    {datos.data.plantillas.map((p) => (
+                      <option key={p.id} value={p.id}>
+                        {p.nombreMeta} ({p.categoria})
+                      </option>
+                    ))}
+                  </Selector>
+                </Campo>
+              </div>
+              <div className="py-4">
+                <Campo etiqueta={t.avisos.dato}>
+                  <Entrada value={valor} onChange={(e) => setValor(e.target.value)} />
+                </Campo>
+              </div>
+              <div className="py-4 @4xl:col-span-2">
+                <Campo etiqueta={`Grupo (por ${et.delegacion})`}>
+                  <Selector value={zona} onChange={(e) => setZona(e.target.value)}>
+                    <option value="">Todo el {et.padron}</option>
+                    {datos.data.zonas.map((z) => (
+                      <option key={z} value={z}>
+                        {z}
+                      </option>
+                    ))}
+                  </Selector>
+                </Campo>
+              </div>
+            </div>
+            <div className="border-b border-linea py-4 text-[13px]" aria-live="polite">
+              {previa.data ? (
+                <>
+                  <p className="max-w-[68ch]">
+                    Recibirán el aviso{' '}
+                    <strong className="font-mono">{previa.data.conPermiso}</strong> personas. Quedan
+                    afuera <strong className="font-mono">{previa.data.sinPermiso}</strong> que no
+                    dieron permiso para recibir avisos.
                   </p>
-                ) : null}
-              </>
-            ) : (
-              'Calculando destinatarios…'
-            )}
-          </div>
-          <Boton
-            disabled={
-              !titulo.trim() ||
-              !plantillaId ||
-              !valor.trim() ||
-              excede ||
-              enviar.isPending ||
-              !previa.data?.conPermiso
-            }
-            onClick={() => void pedirConfirmacion()}
-          >
-            Enviar aviso
-          </Boton>
-        </section>
-
-        <aside className="space-y-4">
-          <section className="rounded-xl border border-gris-200 bg-white p-5">
-            <h2 className="mb-2 font-semibold">Cupo del mes</h2>
-            <p className="text-3xl font-semibold">{cupo.restante}</p>
-            <p className="text-sm text-gris-600">
-              disponibles de {cupo.mensual} · usados {cupo.usados}
-            </p>
-            <progress
-              className="mt-2 h-2 w-full"
-              value={cupo.usados}
-              max={Math.max(cupo.mensual, 1)}
-              aria-label="Cupo usado"
-            />
-          </section>
-          <section aria-label="Vista previa" className="rounded-xl bg-[#e7efe3] p-4">
-            <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-gris-600">
-              Así lo ve la persona
-            </p>
-            <div className="rounded-lg bg-white p-3 text-sm shadow-sm">
-              {plantilla ? (
-                <p className="whitespace-pre-wrap">{vista(plantilla.cuerpo, 'Ana', valor)}</p>
+                  {costoCupo > 0 ? (
+                    <p className="mt-1">Este aviso usa {costoCupo} del cupo mensual.</p>
+                  ) : null}
+                  {excede ? (
+                    <p className="mt-1 font-semibold text-peligro">
+                      No alcanza el cupo del mes para este grupo.
+                    </p>
+                  ) : null}
+                </>
               ) : (
-                <p className="text-gris-500">Elegí una plantilla.</p>
+                t.avisos.calculando
               )}
-              <p className="mt-2 text-right text-[11px] text-gris-500">{organizacion.nombre}</p>
+            </div>
+            <div className="flex flex-wrap items-center gap-3 pt-4">
+              <Boton
+                disabled={deshabilitado}
+                onClick={() => setConfirmando(true)}
+                className="pointer-coarse:min-h-11"
+              >
+                {t.avisos.enviar}
+              </Boton>
+              {enviar.isPending ? (
+                <p role="status" className="folio normal-case text-tinta">
+                  {t.avisos.enCamino}
+                </p>
+              ) : null}
             </div>
           </section>
-        </aside>
+
+          <aside className="grid min-w-0 content-start gap-8 @3xl:sticky @3xl:top-0">
+            <section aria-label="Vista previa" className="relative border border-tinta p-5 pt-8">
+              <MarcasDeRegistro />
+              <p className="folio absolute left-1/2 top-2 -translate-x-1/2 bg-papel px-2 text-center">
+                {t.avisos.prueba} · {t.avisos.comoLoVe}
+              </p>
+              <div className="bg-sim-fondo p-4">
+                <div className="ml-auto max-w-[min(100%,26rem)] rounded-[2px] bg-sim-burbuja p-3 text-[14px] text-sim-texto">
+                  {plantilla ? (
+                    <p className="whitespace-pre-wrap break-words">{texto}</p>
+                  ) : (
+                    <p className="opacity-70">{t.avisos.sinPlantilla}</p>
+                  )}
+                  <p className="mt-2 text-right font-mono text-[11px] opacity-70">
+                    {organizacion.nombre}
+                  </p>
+                </div>
+              </div>
+              <div className="mt-4">
+                <ReglaMedida
+                  valor={texto.length}
+                  max={MAX_CARACTERES}
+                  paso={128}
+                  etiqueta={t.avisos.medida(texto.length)}
+                  alerta={texto.length > MAX_CARACTERES}
+                />
+                <p className="folio mt-1 flex justify-between">
+                  <span>{t.avisos.medida(texto.length)}</span>
+                  <span>0 — {num(MAX_CARACTERES)}</span>
+                </p>
+              </div>
+            </section>
+
+            <section aria-labelledby="cupo-mes">
+              <h2
+                id="cupo-mes"
+                className="doble-regla mb-3 pb-2 font-display text-[18px] text-tinta"
+              >
+                {t.avisos.cupo}
+              </h2>
+              <p className="font-display text-4xl tabular-nums text-principal-texto">
+                {num(cupo.restante)}
+              </p>
+              <p className="folio mb-2 mt-1 normal-case">
+                {t.avisos.cupoDisponibles(cupo.restante, cupo.mensual)} ·{' '}
+                {t.avisos.cupoUsados(cupo.usados)}
+              </p>
+              <ReglaMedida
+                valor={cupo.usados}
+                max={Math.max(cupo.mensual, 1)}
+                paso={Math.max(1, Math.round(Math.max(cupo.mensual, 1) / 10))}
+                etiqueta={t.avisos.cupo}
+                alerta={cupo.restante === 0}
+              />
+            </section>
+          </aside>
+        </div>
+
+        <section aria-labelledby="historial" className="mt-12 border-t border-tinta pt-3">
+          <h2
+            id="historial"
+            className="mb-3 flex items-baseline gap-3 font-display text-[22px] text-tinta"
+          >
+            <span className="folio">02</span>
+            {t.avisos.historial}
+          </h2>
+          {datos.data.avisos.length === 0 ? (
+            <EstadoVacio ilustracion="sobre" titulo={t.avisos.sinAvisos} />
+          ) : (
+            <ol className="border-t border-linea">
+              {datos.data.avisos.map((a) => (
+                <li
+                  key={a.id}
+                  className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-4 gap-y-1 border-b border-linea py-2.5 @3xl:grid-cols-[7.5rem_minmax(0,1fr)_auto_auto_auto_auto]"
+                >
+                  <span className="folio">{fechaCorta(a.creadoEn, organizacion.zonaHoraria)}</span>
+                  <span className="min-w-0 break-words font-medium">{a.titulo}</span>
+                  <Sello chico tono={a.estado === 'enviado' ? 'ok' : 'neutro'}>
+                    {a.estado}
+                  </Sello>
+                  <span
+                    className="folio col-span-3 normal-case text-tinta @3xl:col-span-1"
+                    title={t.avisos.colEnviados}
+                  >
+                    {t.avisos.colEnviados} {a.destinatarios}
+                  </span>
+                  <span
+                    className="folio col-span-3 normal-case text-tinta @3xl:col-span-1"
+                    title={t.avisos.colLeidos}
+                  >
+                    {t.avisos.colLeidos} {a.leidos}
+                  </span>
+                  <span
+                    className="folio col-span-3 normal-case text-tinta @3xl:col-span-1"
+                    title={t.avisos.colFallidos}
+                  >
+                    {t.avisos.colFallidos} {a.fallidos}
+                  </span>
+                </li>
+              ))}
+            </ol>
+          )}
+        </section>
       </div>
 
-      <section className="mt-6 rounded-xl border border-gris-200 bg-white p-5">
-        <h2 className="mb-3 font-semibold">Seguimiento</h2>
-        <table className="w-full text-left text-sm">
-          <thead className="text-gris-600">
-            <tr>
-              <th className="py-1.5 font-medium">Aviso</th>
-              <th className="font-medium">Estado</th>
-              <th className="font-medium">Enviados</th>
-              <th className="font-medium">Leídos</th>
-              <th className="font-medium">Fallidos</th>
-              <th className="font-medium">Fecha</th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-gris-200">
-            {datos.data.avisos.map((a) => (
-              <tr key={a.id}>
-                <td className="py-2">{a.titulo}</td>
-                <td>
-                  <Etiqueta tono={a.estado === 'enviado' ? 'ok' : 'neutro'}>{a.estado}</Etiqueta>
-                </td>
-                <td>{a.destinatarios}</td>
-                <td>{a.leidos}</td>
-                <td>{a.fallidos}</td>
-                <td className="text-gris-600">
-                  {fechaCorta(a.creadoEn, organizacion.zonaHoraria)}
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </section>
+      <Dialogo
+        abierto={confirmando}
+        alCambiar={setConfirmando}
+        titulo={`¿Enviar el aviso a ${previa.data?.conPermiso ?? 0} personas?`}
+        descripcion="Una vez enviado no se puede deshacer."
+      >
+        <div className="flex justify-end gap-2">
+          <Boton variante="secundario" onClick={() => setConfirmando(false)}>
+            {t.comun.cancelar}
+          </Boton>
+          <Boton
+            onClick={() => {
+              setConfirmando(false);
+              enviar.mutate();
+            }}
+          >
+            {t.avisos.enviar}
+          </Boton>
+        </div>
+      </Dialogo>
     </div>
   );
 }

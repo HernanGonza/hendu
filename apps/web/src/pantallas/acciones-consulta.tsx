@@ -1,12 +1,18 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { CheckCircle2, Send } from 'lucide-react';
+import type { ReactNode } from 'react';
 import { useEffect, useState } from 'react';
 import { Boton } from '../componentes/ui/boton';
 import { AreaDeTexto, Campo, Selector } from '../componentes/ui/campos';
 import { Dialogo } from '../componentes/ui/dialogo';
+import { Folio } from '../componentes/ui/folio';
+import { Sello } from '../componentes/ui/sello';
 import { avisoBreve, confirmar, mostrarError } from '../lib/alertas';
 import { api } from '../lib/api';
+import { useSesion } from '../lib/sesion';
+import { fechaCorta } from '../lib/tiempo';
 import { t } from '../textos/es-ar';
+import { folioDe } from './atencion-piezas';
 import type { Area, DetalleConversacion } from './tipos';
 
 type Consulta = DetalleConversacion['consultas'][number];
@@ -21,6 +27,33 @@ export function useRefrescar() {
 
 const mensaje = (e: unknown) => (e instanceof Error ? e.message : t.comun.errorGeneral);
 
+const d = t.atencion.derivacion;
+
+function Capitulo({
+  numero,
+  titulo,
+  children,
+}: {
+  numero: number;
+  titulo: string;
+  children: ReactNode;
+}) {
+  return (
+    <section className="grid grid-cols-[2.25rem_minmax(0,1fr)] gap-x-3 border-b border-linea pb-4">
+      <span aria-hidden className="font-display text-[32px] leading-none text-principal-texto">
+        {numero}
+      </span>
+      <div className="min-w-0">
+        <h3 className="mb-2 font-display text-lg leading-tight text-tinta">
+          <span className="sr-only">{numero}. </span>
+          {titulo}
+        </h3>
+        {children}
+      </div>
+    </section>
+  );
+}
+
 export function DialogoDerivar({
   consulta,
   abierto,
@@ -31,6 +64,7 @@ export function DialogoDerivar({
   alCambiar: (a: boolean) => void;
 }) {
   const refrescar = useRefrescar();
+  const { organizacion } = useSesion();
   const [areaId, setAreaId] = useState('');
   const [nota, setNota] = useState('');
   const areas = useQuery({
@@ -49,17 +83,14 @@ export function DialogoDerivar({
     onSuccess: async () => {
       alCambiar(false);
       await refrescar();
-      await avisoBreve('Consulta derivada');
+      await avisoBreve(t.atencion.derivada);
     },
     onError: (e) => void mostrarError(mensaje(e)),
   });
+  const area = areas.data?.find((a) => a.id === areaId);
+  const completo = areaId !== '' && nota.trim() !== '';
   return (
-    <Dialogo
-      abierto={abierto}
-      alCambiar={alCambiar}
-      titulo="Derivar a un área"
-      descripcion="El área ve tu nota y la consulta, no el resto de la conversación."
-    >
+    <Dialogo abierto={abierto} alCambiar={alCambiar} titulo={d.titulo} descripcion={d.descripcion}>
       <form
         className="flex flex-col gap-4"
         onSubmit={(e) => {
@@ -67,28 +98,56 @@ export function DialogoDerivar({
           derivar.mutate();
         }}
       >
-        <Campo etiqueta="Área">
-          <Selector value={areaId} onChange={(e) => setAreaId(e.target.value)} required>
-            <option value="" disabled>
-              Elegí un área
-            </option>
-            {areas.data?.map((a) => (
-              <option key={a.id} value={a.id}>
-                {a.nombre}
+        <Capitulo numero={1} titulo={d.paso1}>
+          <Campo etiqueta={d.area}>
+            <Selector value={areaId} onChange={(e) => setAreaId(e.target.value)} required>
+              <option value="" disabled>
+                {d.elegirArea}
               </option>
-            ))}
-          </Selector>
-        </Campo>
-        <Campo etiqueta="Nota para el área" ayuda="Obligatoria. Contá qué necesitás que respondan.">
-          <AreaDeTexto rows={4} value={nota} onChange={(e) => setNota(e.target.value)} required />
-        </Campo>
-        <div className="flex justify-end gap-2">
+              {areas.data?.map((a) => (
+                <option key={a.id} value={a.id}>
+                  {a.nombre}
+                </option>
+              ))}
+            </Selector>
+          </Campo>
+        </Capitulo>
+        <Capitulo numero={2} titulo={d.paso2}>
+          <Campo etiqueta={d.nota} ayuda={d.notaAyuda}>
+            <AreaDeTexto rows={4} value={nota} onChange={(e) => setNota(e.target.value)} required />
+          </Campo>
+        </Capitulo>
+        <Capitulo numero={3} titulo={d.paso3}>
+          <div className="border border-tinta px-3 py-2.5">
+            <p className="sr-only">{d.asiento}</p>
+            <div className="mb-2 flex flex-wrap items-center justify-between gap-2 border-b border-linea pb-2">
+              <Folio
+                numero={folioDe(consulta.id)}
+                hora={fechaCorta(new Date().toISOString(), organizacion.zonaHoraria)}
+              />
+              <Sello chico tono="aviso">
+                {t.estados.derivada}
+              </Sello>
+            </div>
+            {completo ? (
+              <dl className="grid grid-cols-[4rem_minmax(0,1fr)] gap-x-3 gap-y-1 text-[13px]">
+                <dt className="text-tinta-suave">{d.para}</dt>
+                <dd className="font-medium">{area?.nombre ?? '—'}</dd>
+                <dt className="text-tinta-suave">{d.nota2}</dt>
+                <dd className="whitespace-pre-wrap break-words">{nota.trim()}</dd>
+              </dl>
+            ) : (
+              <p className="text-[13px] text-tinta-suave">{d.resumenVacio}</p>
+            )}
+          </div>
+        </Capitulo>
+        <div className="flex flex-wrap justify-end gap-2">
           <Boton type="button" variante="secundario" onClick={() => alCambiar(false)}>
             {t.comun.cancelar}
           </Boton>
-          <Boton type="submit" disabled={!areaId || nota.trim() === '' || derivar.isPending}>
-            <Send className="size-4" aria-hidden />
-            Derivar
+          <Boton type="submit" disabled={!completo} cargando={derivar.isPending}>
+            <Send className="size-4" strokeWidth={1.5} aria-hidden />
+            {d.enviar}
           </Boton>
         </div>
       </form>
@@ -100,15 +159,15 @@ export function useResolver(consulta: Consulta) {
   const refrescar = useRefrescar();
   return async () => {
     const ok = await confirmar({
-      titulo: '¿Resolver la consulta?',
-      texto: 'Si la persona vuelve a escribir en los próximos 7 días, la consulta se reabre sola.',
-      confirmar: 'Resolver',
+      titulo: t.atencion.resolverTitulo,
+      texto: t.atencion.resolverTexto,
+      confirmar: t.atencion.resolver,
     });
     if (!ok) return;
     try {
       await api(`/consultas/${consulta.id}/resolver`, { cuerpo: {} });
       await refrescar();
-      await avisoBreve('Consulta resuelta');
+      await avisoBreve(t.atencion.resuelta);
     } catch (e) {
       await mostrarError(mensaje(e));
     }
@@ -118,45 +177,51 @@ export function useResolver(consulta: Consulta) {
 // Revisión de la respuesta del área: se ajusta el texto y se envía al afiliado.
 export function PanelRevision({ consulta }: { consulta: Consulta }) {
   const refrescar = useRefrescar();
+  const r = t.atencion.revision;
   const [texto, setTexto] = useState(consulta.derivacion?.respuesta ?? '');
   const revisar = useMutation({
     mutationFn: (resolver: boolean) =>
       api(`/consultas/${consulta.id}/revisar`, { cuerpo: { texto, resolver } }),
     onSuccess: async () => {
       await refrescar();
-      await avisoBreve('Respuesta enviada');
+      await avisoBreve(r.enviada);
     },
     onError: (e) => void mostrarError(mensaje(e)),
   });
   return (
     <section
-      className="border-t border-info/30 bg-info-suave p-3"
-      aria-label="Revisión de la respuesta del área"
+      className="shrink-0 border-t border-tinta bg-papel-2 px-4 py-3 md:px-6"
+      aria-label={r.region}
     >
-      <p className="mb-2 text-sm font-semibold text-info">
-        El área respondió. Revisá el texto antes de enviarlo.
-      </p>
+      <div className="mb-2 flex flex-wrap items-center gap-x-3 gap-y-1">
+        <Sello chico tono="info">
+          {t.estados.respuesta_area}
+        </Sello>
+        <p className="text-[13px] font-medium">{r.titulo}</p>
+      </div>
       <AreaDeTexto
         rows={3}
         value={texto}
         onChange={(e) => setTexto(e.target.value)}
-        aria-label="Texto a enviar"
+        aria-label={r.textoAEnviar}
       />
-      <div className="mt-2 flex justify-end gap-2">
+      <div className="mt-2 flex flex-wrap justify-end gap-2">
         <Boton
           variante="secundario"
+          className="max-md:h-11"
           disabled={texto.trim() === '' || revisar.isPending}
           onClick={() => revisar.mutate(false)}
         >
-          <Send className="size-4" aria-hidden />
-          Enviar y esperar respuesta
+          <Send className="size-4" strokeWidth={1.5} aria-hidden />
+          {r.enviarYEsperar}
         </Boton>
         <Boton
+          className="max-md:h-11"
           disabled={texto.trim() === '' || revisar.isPending}
           onClick={() => revisar.mutate(true)}
         >
-          <CheckCircle2 className="size-4" aria-hidden />
-          Enviar y resolver
+          <CheckCircle2 className="size-4" strokeWidth={1.5} aria-hidden />
+          {r.enviarYResolver}
         </Boton>
       </div>
     </section>
