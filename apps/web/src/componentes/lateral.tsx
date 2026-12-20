@@ -144,24 +144,28 @@ function Pie({ expandida }: { expandida: boolean }) {
   const { usuario } = useSesion();
   const cliente = useQueryClient();
   return (
-    <div className="m-3 flex flex-wrap items-center justify-center rounded-control bg-papel-3 p-2">
+    <div
+      className={cn(
+        'm-3 flex items-center rounded-control bg-papel-3 p-2',
+        expandida ? 'flex-row' : 'flex-col gap-1',
+      )}
+    >
       <Avatar nombre={usuario.nombre} />
       <span
         className={cn(
           'text-[13px] leading-tight font-medium',
           revelar(expandida),
-          'whitespace-normal break-words',
-          expandida ? 'mx-3 max-w-[7rem] flex-1 opacity-100' : 'mx-0 max-w-0 opacity-0',
+          expandida ? 'mx-3 max-w-[7rem] flex-1 opacity-100' : 'mx-0 h-0 max-w-0 opacity-0',
         )}
       >
-        {usuario.nombre}
+        <span className="block w-[7rem] whitespace-normal break-words">{usuario.nombre}</span>
       </span>
       <button
         type="button"
         onClick={() => void cerrarSesion(cliente)}
         aria-label={t.menu.salir}
         title={t.menu.salir}
-        className="grid size-8 place-items-center rounded-lg text-tinta-suave transition-colors hover:bg-papel-2 hover:text-tinta"
+        className="grid size-8 shrink-0 place-items-center rounded-lg text-tinta-suave transition-colors hover:bg-papel-2 hover:text-tinta"
       >
         <LogOut className="size-4" strokeWidth={1.6} aria-hidden />
       </button>
@@ -236,21 +240,21 @@ export function Lateral({
           ) : null
         }
       />
-      <div
-        className={cn('min-h-0 flex-1 py-2', expandida ? 'overflow-y-auto' : 'overflow-visible')}
-      >
-        <Lista expandida={expandida} />
-      </div>
       {variante === 'iconos' && !expandida ? (
         <button
           type="button"
           onClick={alternar}
           aria-label={t.shell.expandir}
-          className="mx-auto mb-1 grid size-9 place-items-center rounded-lg text-tinta-suave transition-colors hover:bg-papel-3 hover:text-tinta"
+          className="mx-auto mt-1 grid size-9 place-items-center rounded-lg text-tinta-suave transition-colors hover:bg-papel-3 hover:text-tinta"
         >
           <PanelLeftOpen className="size-4" strokeWidth={1.6} aria-hidden />
         </button>
       ) : null}
+      <div
+        className={cn('min-h-0 flex-1 py-2', expandida ? 'overflow-y-auto' : 'overflow-visible')}
+      >
+        <Lista expandida={expandida} />
+      </div>
       <Pie expandida={expandida} />
     </>
   );
