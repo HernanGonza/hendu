@@ -7,6 +7,7 @@ import { rutasDeBandeja } from './rutas/bandeja';
 import { rutasDeConfiguracion } from './rutas/configuracion';
 import { rutasDeDerivacion } from './rutas/derivacion';
 import { rutasDeIndicadores } from './rutas/indicadores';
+import { rutasDeReportes } from './rutas/reportes';
 import { rutasDeSesion, rutasDeSesionDeDesarrollo } from './rutas/sesion';
 import { rutasDeSimulador } from './rutas/simulador';
 import { rutasDeValidacion } from './rutas/validacion';
@@ -33,6 +34,7 @@ export function crearApp(ctx?: Contexto) {
     api.use(rutasDeConfiguracion(ctx));
     api.use(rutasDeAvisos(ctx));
     api.use(rutasDeIndicadores(ctx));
+    api.use(rutasDeReportes(ctx));
     // Va al final: exige sesión y rol de atención para todo lo que no respondieron las rutas de arriba.
     api.use(rutasDeBandeja(ctx));
     app.use('/api', api);

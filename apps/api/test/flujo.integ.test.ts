@@ -442,6 +442,101 @@ describe('afiliados, configuración, avisos e indicadores', () => {
   });
 });
 
+describe('reportes estadísticos con filtros', () => {
+  const rango = (extra = '') => `desde=2026-01-01&hasta=2026-12-31${extra}`;
+
+  it('devuelve todas las series del panel, sin nombres ni textos de mensajes', async () => {
+    await simular(A, 'Consulta para el reporte', '5493400000777', 'whatsapp', 'Persona Reporte');
+    const comision = await ingresar(A, 'comision');
+    const r = await pedir(`/api/indicadores/reporte?${rango()}&agrupar=mes`, { cookie: comision });
+    expect(r.estado).toBe(200);
+    expect(r.json.resumen.creadas).toBeGreaterThan(0);
+    for (const clave of [
+      'serie',
+      'porEstado',
+      'porTema',
+      'porCanal',
+      'porArea',
+      'porPrioridad',
+      'porOperadora',
+      'mapaCalor',
+      'dispersion',
+      'histograma',
+      'avisos',
+      'altas',
+    ]) {
+      expect(r.json, clave).toHaveProperty(clave);
+    }
+    expect(r.json.anterior).toBeNull();
+    expect(r.json.serie[0].periodo).toMatch(/^\d{4}-\d{2}-01$/);
+    const texto = JSON.stringify(r.json);
+    expect(texto).not.toMatch(/Persona Reporte|Consulta para el reporte|5493400000777|dni/i);
+    for (const o of r.json.porOperadora as { etiqueta: string }[]) {
+      expect(o.etiqueta).toMatch(/^Operadora \d+$/);
+    }
+  });
+
+  it('un rango sin actividad da ceros y el filtro por canal acota el total', async () => {
+    const admin = await ingresar(A, 'admin');
+    const vacio = await pedir('/api/indicadores/reporte?desde=2001-01-01&hasta=2001-01-31', {
+      cookie: admin,
+    });
+    expect(vacio.json.resumen.creadas).toBe(0);
+    expect(vacio.json.serie.every((p: { creadas: number }) => p.creadas === 0)).toBe(true);
+    const todo = await pedir(`/api/indicadores/reporte?${rango()}`, { cookie: admin });
+    const soloIg = await pedir(`/api/indicadores/reporte?${rango('&canal=instagram')}`, {
+      cookie: admin,
+    });
+    expect(soloIg.json.resumen.creadas).toBeLessThan(todo.json.resumen.creadas);
+    const ids = await pedir(`/api/indicadores/reporte?${rango('&canal=whatsapp')}`, {
+      cookie: admin,
+    });
+    expect(ids.json.porCanal.every((c: { clave: string }) => c.clave === 'whatsapp')).toBe(true);
+  });
+
+  it('compara con el período anterior de igual duración', async () => {
+    const admin = await ingresar(A, 'admin');
+    const r = await pedir('/api/indicadores/reporte?desde=2026-12-01&hasta=2026-12-31&comparar=1', {
+      cookie: admin,
+    });
+    expect(r.estado).toBe(200);
+    expect(r.json.anterior.desde).toBe('2026-10-31');
+    expect(r.json.anterior.hasta).toBe('2026-11-30');
+    expect(r.json.anterior.resumen).toHaveProperty('creadas');
+  });
+
+  it('valida el rango y los filtros', async () => {
+    const admin = await ingresar(A, 'admin');
+    expect(
+      (await pedir('/api/indicadores/reporte?desde=2026-12-31&hasta=2026-12-01', { cookie: admin }))
+        .estado,
+    ).toBe(400);
+    expect(
+      (await pedir('/api/indicadores/reporte?desde=2020-01-01&hasta=2026-12-31', { cookie: admin }))
+        .estado,
+    ).toBe(400);
+    expect(
+      (await pedir('/api/indicadores/reporte?desde=hoy&hasta=2026-12-31', { cookie: admin }))
+        .estado,
+    ).toBe(400);
+    expect(
+      (await pedir(`/api/indicadores/reporte?${rango('&canal=telegrama')}`, { cookie: admin }))
+        .estado,
+    ).toBe(400);
+  });
+
+  it('exige sesión y rol permitido, y cada organización ve solo lo suyo', async () => {
+    expect((await pedir(`/api/indicadores/reporte?${rango()}`)).estado).toBe(401);
+    const area = await ingresar(A, 'legal');
+    expect((await pedir(`/api/indicadores/reporte?${rango()}`, { cookie: area })).estado).toBe(403);
+    const adminA = await ingresar(A, 'admin');
+    const adminB = await ingresar(B, 'admin');
+    const a = await pedir(`/api/indicadores/reporte?${rango()}`, { cookie: adminA });
+    const b = await pedir(`/api/indicadores/reporte?${rango()}`, { cookie: adminB });
+    expect(a.json.resumen.creadas).not.toBe(b.json.resumen.creadas);
+  });
+});
+
 describe('alta y validación en la página pública', () => {
   async function nuevoEnlace(idContacto: string) {
     await simular(A, 'Hola', idContacto, 'whatsapp', `Alta ${idContacto.slice(-3)}`);
