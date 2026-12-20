@@ -11,15 +11,15 @@ export function SelectorTipo<T extends string>({
   alCambiar: (v: T) => void;
 }) {
   return (
-    <fieldset className="m-0 inline-flex min-w-0 border border-tinta p-0">
+    <fieldset className="pozo m-0 inline-flex max-w-full min-w-0 flex-wrap gap-0.5 p-0.5">
       <legend className="sr-only">{t.indicadores.tipoGrafico}</legend>
-      {opciones.map((o, i) => (
+      {opciones.map((o) => (
         <button
           key={o}
           type="button"
           aria-pressed={valor === o}
           onClick={() => alCambiar(o)}
-          className={`min-h-8 px-2.5 text-[12px] pointer-coarse:min-h-11 ${i > 0 ? 'border-l border-tinta' : ''} ${valor === o ? 'bg-tinta text-papel' : 'bg-papel text-tinta hover:bg-papel-3'}`}
+          className={`min-h-7 rounded-control px-2.5 text-[12px] font-medium transition-all pointer-coarse:min-h-11 ${valor === o ? 'tecla text-tinta' : 'text-tinta-suave hover:text-tinta'}`}
         >
           {(t.indicadores.tipos as Record<string, string>)[o] ?? o}
         </button>

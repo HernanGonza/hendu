@@ -6,7 +6,7 @@ import { AreaDeTexto, Campo, Entrada, Selector } from '../componentes/ui/campos'
 import { EncabezadoPanel } from '../componentes/ui/encabezado-panel';
 import { EstadoVacio } from '../componentes/ui/estados';
 import { Sello } from '../componentes/ui/sello';
-import { avisoBreve, mostrarError } from '../lib/alertas';
+import { avisoBreve, confirmar, mostrarError } from '../lib/alertas';
 import { api } from '../lib/api';
 import { t } from '../textos/es-ar';
 
@@ -33,12 +33,15 @@ function Capitulo({
   children: ReactNode;
 }) {
   return (
-    <section className="grid grid-cols-[2.25rem_minmax(0,1fr)] gap-x-3 border-b border-linea pb-5">
-      <span aria-hidden className="font-display text-[32px] leading-none text-principal-texto">
+    <section className="tarjeta grid grid-cols-[2.25rem_minmax(0,1fr)] gap-x-3 p-5">
+      <span
+        aria-hidden
+        className="grid size-8 place-items-center rounded-full bg-principal-suave text-sm font-semibold text-principal-texto"
+      >
         {numero}
       </span>
       <div className="flex min-w-0 flex-col gap-4">
-        <h2 className="font-display text-lg leading-tight text-tinta">
+        <h2 className="text-lg font-semibold tracking-tight text-tinta">
           <span className="sr-only">{numero}. </span>
           {titulo}
         </h2>
@@ -63,6 +66,12 @@ export function Simulador() {
 
   async function enviar(evento: React.FormEvent) {
     evento.preventDefault();
+    const ok = await confirmar({
+      titulo: '¿Enviar este mensaje simulado?',
+      texto: 'Entra a la bandeja como si lo hubiera escrito la persona.',
+      confirmar: 'Enviar',
+    });
+    if (!ok) return;
     try {
       await api('/dev/simulador/mensaje', {
         cuerpo: { slug, canal, idContacto: contacto, nombrePerfil: perfil || null, texto },
@@ -161,7 +170,7 @@ export function Simulador() {
           {envios.length === 0 ? (
             <EstadoVacio ilustracion="sobre" titulo="Todavía no enviaste nada." />
           ) : (
-            <ol className="border-t border-tinta">
+            <ol className="tarjeta divide-y divide-linea px-4">
               {envios.map((e) => (
                 <li key={e.n} className="animar-asentar grid gap-1 border-b border-linea py-3">
                   <div className="flex flex-wrap items-center gap-x-3 gap-y-1">

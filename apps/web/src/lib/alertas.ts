@@ -1,7 +1,7 @@
 import { avisar } from '../componentes/ui/notificaciones';
 
-// Único punto de uso de avisos y confirmaciones. Los avisos son toasts (sonner) y la
-// confirmación abre el diálogo propio montado una vez en `main` (`<Confirmador />`).
+// Único punto de uso de avisos y confirmaciones. Los avisos son toasts y la confirmación
+// es una ventana de SweetAlert2 con los colores de la organización.
 
 export const avisoBreve = (titulo: string, tipo: 'success' | 'error' | 'info' = 'success') => {
   avisar[tipo](titulo, { duration: 2800 });
@@ -18,21 +18,32 @@ export type DatosConfirmacion = {
   peligrosa?: boolean;
 };
 
-type Pendiente = DatosConfirmacion & { resolver: (acepto: boolean) => void };
+const css = (nombre: string) =>
+  getComputedStyle(document.documentElement).getPropertyValue(nombre).trim();
 
-let oyente: ((pendiente: Pendiente | null) => void) | null = null;
-
-/** Lo usa el componente `Confirmador` para recibir los pedidos de confirmación. */
-export function suscribirConfirmaciones(f: (pendiente: Pendiente | null) => void) {
-  oyente = f;
-  return () => {
-    if (oyente === f) oyente = null;
-  };
+/** Confirmación con SweetAlert2, con los colores del tema y de la marca de la organización. */
+export async function confirmar(datos: DatosConfirmacion): Promise<boolean> {
+  const { default: Swal } = await import('sweetalert2');
+  const r = await Swal.fire({
+    title: datos.titulo,
+    text: datos.texto,
+    icon: datos.peligrosa ? 'warning' : 'question',
+    showCancelButton: true,
+    confirmButtonText: datos.confirmar,
+    cancelButtonText: 'Cancelar',
+    reverseButtons: true,
+    focusCancel: datos.peligrosa === true,
+    background: css('--papel-2'),
+    color: css('--tinta'),
+    confirmButtonColor: datos.peligrosa ? css('--color-peligro') : css('--color-principal'),
+    cancelButtonColor: css('--papel-3'),
+    iconColor: datos.peligrosa ? css('--color-peligro') : css('--color-principal'),
+    customClass: { popup: 'swal-plataforma', cancelButton: 'swal-cancelar' },
+  });
+  return r.isConfirmed;
 }
 
-export function confirmar(datos: DatosConfirmacion): Promise<boolean> {
-  return new Promise((resolver) => {
-    if (!oyente) return resolver(false);
-    oyente({ ...datos, resolver });
-  });
+/** Las confirmaciones viven fuera de cajones y diálogos: tocarlas no debe cerrarlos. */
+export function dejarPasarAlerta(e: { target: EventTarget | null; preventDefault: () => void }) {
+  if (e.target instanceof Element && e.target.closest('.swal2-container')) e.preventDefault();
 }

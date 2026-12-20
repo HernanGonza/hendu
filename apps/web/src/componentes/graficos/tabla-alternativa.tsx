@@ -21,7 +21,7 @@ export function TablaAlternativa({
       <table className="mt-1 w-full border-collapse text-left">
         <caption className="sr-only">{titulo}</caption>
         <thead>
-          <tr className="border-b border-tinta">
+          <tr className="border-b border-linea">
             {columnas.map((c, i) => (
               <th
                 key={c}

@@ -13,6 +13,7 @@ test('flujo 2: alta con dos permisos y validación web (un DNI fuera del padrón
   await page.getByLabel('Identificador del contacto').fill(contacto);
   await page.getByLabel('Nombre del perfil').fill(perfil);
   await page.getByRole('button', { name: 'Enviar mensaje simulado' }).click();
+  await page.locator('.swal2-confirm').click();
   await expect(page.getByText('Mensaje simulado enviado')).toBeVisible();
 
   await page.goto('/ingreso');
@@ -22,6 +23,7 @@ test('flujo 2: alta con dos permisos y validación web (un DNI fuera del padrón
   await page.getByPlaceholder('Buscar por nombre o mensaje').fill(perfil);
   await page.getByRole('button', { name: new RegExp(perfil) }).click();
   await page.getByRole('button', { name: 'Enviar enlace de validación' }).click();
+  await page.locator('.swal2-confirm').click();
   await expect(page.getByText('Enlace de validación enviado por el chat')).toBeVisible();
   const enlace = (await page.getByRole('log').getByText(/\/v\//).first().textContent())?.match(
     /http\S+/,
@@ -50,8 +52,9 @@ test('flujo 2: alta con dos permisos y validación web (un DNI fuera del padrón
   await celular.close();
 
   // Un DNI que no está en el padrón no valida a nadie: la persona sigue sin validar.
-  await page.reload();
+  await page.goto('/bandeja');
   await page.getByPlaceholder('Buscar por nombre o mensaje').fill(perfil);
   await page.getByRole('button', { name: new RegExp(perfil) }).click();
+  await page.getByRole('button', { name: 'Ficha', exact: true }).click();
   await expect(page.getByText('sin validar').first()).toBeVisible();
 });

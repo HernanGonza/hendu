@@ -17,7 +17,7 @@ const CLAVE = 'modo-tema';
 
 export const leerPreferencia = (): PreferenciaModo => {
   const v = localStorage.getItem(CLAVE);
-  return v === 'claro' || v === 'oscuro' ? v : 'sistema';
+  return v === 'claro' || v === 'oscuro' ? v : 'claro';
 };
 
 export const modoEfectivo = (pref: PreferenciaModo = leerPreferencia()): ModoTema =>

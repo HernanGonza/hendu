@@ -6,7 +6,15 @@
     "useIgnoreFile": true
   },
   "files": {
-    "includes": ["**", "!docs", "!graft", "!.claude", "!pnpm-lock.yaml", "!packages/db/migraciones"]
+    "includes": [
+      "**",
+      "!docs",
+      "!graft",
+      "!.claude",
+      "!pnpm-lock.yaml",
+      "!packages/db/migraciones",
+      "!apps/web/src/vendor"
+    ]
   },
   "formatter": {
     "enabled": true,

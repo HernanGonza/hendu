@@ -1,9 +1,9 @@
 import type { ReactNode } from 'react';
 import { cn } from '../../lib/clases';
 import { t } from '../../textos/es-ar';
+import { Alerta } from './alerta';
 import { Boton } from './boton';
 import { Ilustracion, type NombreIlustracion } from './ilustracion';
-import { Sello } from './sello';
 
 /** Estado vacío: ilustración de línea + frase + acción opcional. */
 export function EstadoVacio({
@@ -26,15 +26,21 @@ export function EstadoVacio({
         className,
       )}
     >
-      <Ilustracion nombre={ilustracion} className="text-tinta-suave" />
-      <p className="font-display text-lg leading-snug text-tinta">{titulo}</p>
+      <div aria-hidden className="relative mb-2 h-24 w-40">
+        <span className="tarjeta absolute inset-x-6 top-0 h-16 opacity-40" />
+        <span className="tarjeta absolute inset-x-3 top-2 h-16 opacity-70" />
+        <span className="tarjeta absolute inset-x-0 top-4 grid h-16 place-items-center">
+          <Ilustracion nombre={ilustracion} className="size-9 text-tinta-suave" />
+        </span>
+      </div>
+      <p className="text-[15px] font-semibold leading-snug text-tinta">{titulo}</p>
       {descripcion ? <p className="max-w-sm text-[13px] text-tinta-suave">{descripcion}</p> : null}
       {accion ? <div className="mt-1">{accion}</div> : null}
     </div>
   );
 }
 
-/** Estado de error: sello "No pudimos cargar", causa en lenguaje claro y Reintentar. */
+/** Estado de error: alerta en línea con causa en lenguaje claro y Reintentar. */
 export function EstadoError({
   causa = t.error.descripcion,
   alReintentar,
@@ -47,21 +53,20 @@ export function EstadoError({
   className?: string;
 }) {
   return (
-    <div
-      role="alert"
-      className={cn(
-        'flex h-full min-h-56 w-full flex-col items-center justify-center gap-3 px-6 py-12 text-center',
-        className,
-      )}
-    >
-      <Ilustracion nombre="sello" className="text-tinta-suave" />
-      <Sello tono="peligro">{titulo}</Sello>
-      <p className="max-w-sm text-[13px] text-tinta-suave">{causa}</p>
-      {alReintentar ? (
-        <Boton variante="secundario" tamano="sm" onClick={alReintentar}>
-          {t.comun.reintentar}
-        </Boton>
-      ) : null}
+    <div className={cn('flex w-full items-center justify-center px-4 py-10', className)}>
+      <Alerta
+        tono="peligro"
+        titulo={titulo}
+        mensaje={causa}
+        className="max-w-md"
+        acciones={
+          alReintentar ? (
+            <Boton variante="secundario" tamano="sm" onClick={alReintentar}>
+              {t.comun.reintentar}
+            </Boton>
+          ) : null
+        }
+      />
     </div>
   );
 }

@@ -2,21 +2,25 @@ import type { RespuestaReporte } from '@plataforma/shared';
 import { useQuery } from '@tanstack/react-query';
 import { useNavigate, useSearch } from '@tanstack/react-router';
 import { SlidersHorizontal } from 'lucide-react';
-import { type ReactNode, useMemo, useRef, useState } from 'react';
+import {
+  createContext,
+  type ReactNode,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import {
   BarrasHorizontales,
   BarrasVerticales,
   ContextoDeReporte,
-  Dispersion,
-  Histograma,
-  LineaSerie,
   MapaCalor,
   MenuExportar,
   Sparkline,
-  Torta,
 } from '../componentes/graficos';
 import { mediana, resumenSerie, variacion } from '../componentes/graficos/resumen';
-import { SelectorTipo } from '../componentes/graficos/selector-tipo';
+import { GraficoUniversal } from '../componentes/graficos/universal';
 import { Boton } from '../componentes/ui/boton';
 import { Hoja } from '../componentes/ui/dialogo';
 import { EncabezadoPanel } from '../componentes/ui/encabezado-panel';
@@ -28,6 +32,7 @@ import { aSearch, type Filtros, leerFiltros } from '../lib/reportes/filtros';
 import { useReporte } from '../lib/reportes/use-reporte';
 import { useSesion } from '../lib/sesion';
 import { t } from '../textos/es-ar';
+import { MisGraficos } from './indicadores-constructor';
 import { exportarReporte, filtrosComoTexto, reunirReporte } from './indicadores-exportar';
 import { PanelFiltros } from './indicadores-filtros';
 
@@ -49,6 +54,7 @@ function Cifra({
   grande = false,
   clave,
   extra,
+  periodo,
 }: {
   etiqueta: string;
   valor: number | string;
@@ -57,11 +63,12 @@ function Cifra({
   grande?: boolean;
   clave: string;
   extra?: ReactNode;
+  periodo?: string;
 }) {
   const v = actual != null && anterior != null ? variacion(actual, anterior) : null;
   return (
-    <div className="min-w-0">
-      <p className="folio mb-2">{etiqueta}</p>
+    <div className="tarjeta min-w-0 p-4">
+      <p className="mb-3 text-xs text-tinta-suave">{etiqueta}</p>
       <div className="flex items-end gap-4">
         <NumeroGrande
           valor={valor}
@@ -71,8 +78,9 @@ function Cifra({
         />
         {extra}
       </div>
+      {periodo ? <p className="mt-2.5 text-[11px] text-tinta-suave">{periodo}</p> : null}
       {anterior != null ? (
-        <p className="folio mt-2 normal-case text-tinta">
+        <p className="mt-1 text-xs text-tinta-suave">
           {v ? ti.vsAnterior(v, anterior) : ti.sinComparacion}
         </p>
       ) : null}
@@ -80,23 +88,45 @@ function Cifra({
   );
 }
 
+// Las secciones se montan de a una, un cuadro de pantalla cada una: entrar a Indicadores no bloquea
+// la pantalla armando 15 gráficos de golpe.
+const EtapaContexto = createContext(Number.POSITIVE_INFINITY);
+const ETAPAS = 7;
+
+function useEtapas(total: number) {
+  const [etapa, setEtapa] = useState(1);
+  useEffect(() => {
+    if (etapa >= total) return;
+    let t = 0;
+    const r = requestAnimationFrame(() => {
+      t = window.setTimeout(() => setEtapa((e) => e + 1), 0);
+    });
+    return () => {
+      cancelAnimationFrame(r);
+      clearTimeout(t);
+    };
+  }, [etapa, total]);
+  return etapa;
+}
+
 function Seccion({ n, titulo, children }: { n: string; titulo: string; children: ReactNode }) {
+  const etapa = useContext(EtapaContexto);
+  const lista = etapa >= Number(n);
   return (
-    <section aria-labelledby={`sec-${n}`} className="border-t border-tinta pt-3">
+    <section aria-labelledby={`sec-${n}`} className="pt-4">
       <h2
         id={`sec-${n}`}
-        className="mb-5 flex items-baseline gap-3 font-display text-[22px] leading-tight text-tinta"
+        className="mb-4 flex items-center gap-3 text-xl font-semibold tracking-tight text-tinta"
       >
-        <span className="folio">{n}</span>
+        <span className="grid size-7 place-items-center rounded-full bg-principal-suave text-xs text-principal-texto">
+          {n}
+        </span>
         {titulo}
       </h2>
-      {children}
+      {lista ? children : <div aria-hidden className="min-h-64" />}
     </section>
   );
 }
-
-type TipoSerie = 'linea' | 'area' | 'barras' | 'apiladas';
-type TipoCat = 'horizontales' | 'barras' | 'torta' | 'dona';
 
 function Categorias({
   id,
@@ -109,112 +139,53 @@ function Categorias({
   filas: { clave: string; cantidad: number }[];
   destacar?: string;
 }) {
-  const [tipo, setTipo] = useState<TipoCat>('horizontales');
-  const selector = (
-    <SelectorTipo
-      valor={tipo}
-      opciones={['horizontales', 'barras', 'torta', 'dona'] as const}
-      alCambiar={setTipo}
-    />
-  );
-  if (tipo === 'torta' || tipo === 'dona')
-    return (
-      <Torta id={id} titulo={titulo} filas={filas} dona={tipo === 'dona'} selector={selector} />
-    );
-  if (tipo === 'barras') {
-    const total = filas.reduce((s, f) => s + f.cantidad, 0);
-    return (
-      <BarrasVerticales
-        id={id}
-        titulo={titulo}
-        selector={selector}
-        categorias={filas.map((f) => f.clave)}
-        series={[{ nombre: ti.colCantidad, valores: filas.map((f) => f.cantidad) }]}
-        resumen={`${titulo}: ${total} en total.`}
-      />
-    );
-  }
   return (
-    <BarrasHorizontales
+    <GraficoUniversal
       id={id}
       titulo={titulo}
-      filas={filas}
-      selector={selector}
-      destacar={destacar}
+      datos={{ clase: 'categorias', filas, destacar }}
+      inicial="horizontales"
     />
   );
 }
 
 function Serie({ d, agrupar }: { d: RespuestaReporte; agrupar: Agrupar }) {
-  const [tipo, setTipo] = useState<TipoSerie>('linea');
   const periodos = d.serie.map((p) => etiquetaPeriodo(p.periodo, agrupar));
   const creadas = d.serie.map((p) => p.creadas);
-  const resueltas = d.serie.map((p) => p.resueltas);
-  const series = [
-    { nombre: ti.creadas, valores: creadas },
-    { nombre: ti.resueltas, valores: resueltas },
-  ];
-  const resumen = resumenSerie(ti.graficos.serie, periodos, creadas, 'consultas creadas');
-  const selector = (
-    <SelectorTipo
-      valor={tipo}
-      opciones={['linea', 'area', 'barras', 'apiladas'] as const}
-      alCambiar={setTipo}
-    />
-  );
-  return tipo === 'barras' || tipo === 'apiladas' ? (
-    <BarrasVerticales
+  return (
+    <GraficoUniversal
       id="serie"
       titulo={ti.graficos.serie}
-      categorias={periodos}
-      series={series}
-      modo={tipo === 'apiladas' ? 'apilado' : 'agrupado'}
-      selector={selector}
-      resumen={resumen}
-    />
-  ) : (
-    <LineaSerie
-      id="serie"
-      titulo={ti.graficos.serie}
-      periodos={periodos}
-      series={series}
-      area={tipo === 'area'}
-      selector={selector}
-      resumen={resumen}
+      datos={{
+        clase: 'serie',
+        periodos,
+        series: [
+          { nombre: ti.creadas, valores: creadas },
+          { nombre: ti.resueltas, valores: d.serie.map((p) => p.resueltas) },
+        ],
+      }}
+      inicial="puntos"
+      resumen={resumenSerie(ti.graficos.serie, periodos, creadas, 'consultas creadas')}
     />
   );
 }
 
 function Altas({ d, agrupar }: { d: RespuestaReporte; agrupar: Agrupar }) {
-  const [tipo, setTipo] = useState<'linea' | 'barras'>('barras');
   const periodos = d.altas.map((p) => etiquetaPeriodo(p.periodo, agrupar));
   const valores = d.altas.map((p) => p.cantidad);
-  const resumen = resumenSerie(ti.graficos.altas, periodos, valores, 'altas');
-  const selector = (
-    <SelectorTipo valor={tipo} opciones={['barras', 'linea'] as const} alCambiar={setTipo} />
-  );
-  return tipo === 'barras' ? (
-    <BarrasVerticales
+  return (
+    <GraficoUniversal
       id="altas"
       titulo={ti.graficos.altas}
-      categorias={periodos}
-      series={[{ nombre: ti.graficos.altas, valores }]}
-      selector={selector}
-      resumen={resumen}
-    />
-  ) : (
-    <LineaSerie
-      id="altas"
-      titulo={ti.graficos.altas}
-      periodos={periodos}
-      series={[{ nombre: ti.graficos.altas, valores }]}
-      selector={selector}
-      resumen={resumen}
+      datos={{ clase: 'serie', periodos, series: [{ nombre: ti.graficos.altas, valores }] }}
+      inicial="barras"
+      resumen={resumenSerie(ti.graficos.altas, periodos, valores, 'altas')}
     />
   );
 }
 
 function Cuerpo({ d, f }: { d: RespuestaReporte; f: Filtros }) {
+  const etapa = useEtapas(ETAPAS);
   const r = d.resumen;
   const a = d.anterior?.resumen;
   const sub = (k: keyof typeof r) => a?.[k] ?? null;
@@ -233,37 +204,41 @@ function Cuerpo({ d, f }: { d: RespuestaReporte; f: Filtros }) {
   const prioridades = [...new Set(d.dispersion.map((p) => p.prioridad))];
   const horasRes = d.dispersion.map((p) => p.horas);
   const medDisp = mediana(horasRes);
+  const corta = (iso: string) =>
+    new Date(`${iso}T12:00:00`).toLocaleDateString('es-AR', { day: 'numeric', month: 'short' });
+  const periodo = `${corta(f.desde)} – ${corta(f.hasta)}`;
   return (
-    <div className="space-y-8">
-      <section
-        aria-label="Resumen"
-        className="grid gap-x-10 gap-y-8 pb-2 @3xl:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)_minmax(0,1fr)]"
-      >
-        <Cifra
-          grande
-          clave="creadas"
-          etiqueta={ti.creadas}
-          valor={r.creadas}
-          actual={r.creadas}
-          anterior={sub('creadas')}
-          extra={
-            d.serie.length > 1 ? (
-              <Sparkline
-                valores={d.serie.map((p) => p.creadas)}
-                etiqueta={resumenSerie(
-                  ti.graficos.serie,
-                  d.serie.map((p) => p.periodo),
-                  d.serie.map((p) => p.creadas),
-                  'consultas',
-                )}
-                ancho={120}
-                alto={36}
-              />
-            ) : null
-          }
-        />
-        <div className="grid content-start gap-8">
+    <EtapaContexto.Provider value={etapa}>
+      <div className="space-y-8">
+        <section
+          aria-label="Resumen"
+          className="grid grid-cols-2 gap-3 @3xl:grid-cols-3 @6xl:grid-cols-5"
+        >
           <Cifra
+            periodo={periodo}
+            clave="creadas"
+            etiqueta={ti.creadas}
+            valor={r.creadas}
+            actual={r.creadas}
+            anterior={sub('creadas')}
+            extra={
+              d.serie.length > 1 ? (
+                <Sparkline
+                  valores={d.serie.map((p) => p.creadas)}
+                  etiqueta={resumenSerie(
+                    ti.graficos.serie,
+                    d.serie.map((p) => p.periodo),
+                    d.serie.map((p) => p.creadas),
+                    'consultas',
+                  )}
+                  ancho={72}
+                  alto={28}
+                />
+              ) : null
+            }
+          />
+          <Cifra
+            periodo={periodo}
             clave="resueltas"
             etiqueta={ti.resueltas}
             valor={r.resueltas}
@@ -271,144 +246,160 @@ function Cuerpo({ d, f }: { d: RespuestaReporte; f: Filtros }) {
             anterior={sub('resueltas')}
           />
           <Cifra
+            periodo={periodo}
             clave="abiertas"
             etiqueta={ti.abiertas}
             valor={r.abiertas}
             actual={r.abiertas}
             anterior={sub('abiertas')}
           />
-        </div>
-        <div className="grid content-start gap-8">
           <Cifra
+            periodo={periodo}
             clave="primera"
             etiqueta={ti.primeraRespuesta}
             valor={horas(r.medianaPrimeraRespuestaHoras)}
           />
           <Cifra
+            periodo={periodo}
             clave="resolucion"
             etiqueta={ti.resolucion}
             valor={horas(r.medianaResolucionHoras)}
           />
-        </div>
-      </section>
-      <dl className="folio flex flex-wrap gap-x-8 gap-y-2 border-y border-linea py-3 text-tinta">
-        {[
-          [ti.vencidas, fmtN(r.vencidas)],
-          [ti.escaladas, fmtN(r.escaladas)],
-          [ti.reabiertas, fmtN(r.reabiertas)],
-          [
-            ti.cumplimiento,
-            r.cumplimientoPlazoPct === null
-              ? ti.sinDato
-              : `${new Intl.NumberFormat('es-AR').format(r.cumplimientoPlazoPct)} %`,
-          ],
-        ].map(([k, v]) => (
-          <div key={k} className="flex gap-2">
-            <dt>{k}</dt>
-            <dd className="font-medium">{v}</dd>
+        </section>
+        <dl className="flex flex-wrap gap-2 text-xs text-tinta-suave">
+          {[
+            [ti.vencidas, fmtN(r.vencidas)],
+            [ti.escaladas, fmtN(r.escaladas)],
+            [ti.reabiertas, fmtN(r.reabiertas)],
+            [
+              ti.cumplimiento,
+              r.cumplimientoPlazoPct === null
+                ? ti.sinDato
+                : `${new Intl.NumberFormat('es-AR').format(r.cumplimientoPlazoPct)} %`,
+            ],
+          ].map(([k, v]) => (
+            <div key={k} className="tarjeta flex gap-2 px-2.5 py-1">
+              <dt>{k}</dt>
+              <dd className="font-medium text-tinta">{v}</dd>
+            </div>
+          ))}
+        </dl>
+
+        <Seccion n="01" titulo={ti.secciones.volumen}>
+          <div className={GRILLA}>
+            <div className="[grid-column:1/-1]">
+              <Serie d={d} agrupar={f.agrupar} />
+            </div>
+            <div className="[grid-column:1/-1]">
+              <MapaCalor id="calor" titulo={ti.graficos.calor} celdas={d.mapaCalor} />
+            </div>
           </div>
-        ))}
-      </dl>
+        </Seccion>
 
-      <Seccion n="01" titulo={ti.secciones.volumen}>
-        <div className={GRILLA}>
-          <div className="[grid-column:1/-1]">
-            <Serie d={d} agrupar={f.agrupar} />
+        <Seccion n="02" titulo={ti.secciones.tiempos}>
+          <div className={GRILLA}>
+            <GraficoUniversal
+              id="histograma"
+              titulo={ti.graficos.histograma}
+              datos={{
+                clase: 'categorias',
+                filas: d.histograma.map((h) => ({ clave: h.tramo, cantidad: h.cantidad })),
+              }}
+              inicial="barras"
+            />
+            <GraficoUniversal
+              id="dispersion"
+              titulo={ti.graficos.dispersion}
+              inicial="dispersion"
+              datos={{
+                clase: 'dispersion',
+                ejeX: ti.ejeMensajes,
+                ejeY: ti.ejeHoras,
+                series: prioridades.map((p) => ({
+                  nombre: (t.prioridades as Record<string, string>)[p] ?? p,
+                  puntos: d.dispersion
+                    .filter((x) => x.prioridad === p)
+                    .map((x) => ({ x: x.mensajes, y: x.horas })),
+                })),
+              }}
+              resumen={
+                medDisp === null
+                  ? `${ti.graficos.dispersion}: todavía no hay datos de este período.`
+                  : `${ti.graficos.dispersion}: ${d.dispersion.length} consultas resueltas; mediana de ${horas(medDisp)}.`
+              }
+            />
           </div>
-          <div className="[grid-column:1/-1]">
-            <MapaCalor id="calor" titulo={ti.graficos.calor} celdas={d.mapaCalor} />
+        </Seccion>
+
+        <Seccion n="03" titulo={ti.secciones.plazos}>
+          <div className={GRILLA}>
+            <BarrasHorizontales
+              id="plazos"
+              titulo={ti.graficos.plazos}
+              destacar={ti.vencidas}
+              filas={[
+                { clave: ti.vencidas, cantidad: r.vencidas },
+                { clave: ti.escaladas, cantidad: r.escaladas },
+                { clave: ti.reabiertas, cantidad: r.reabiertas },
+              ]}
+            />
+            <Categorias
+              id="porPrioridad"
+              titulo={ti.graficos.porPrioridad}
+              filas={filasPrioridad}
+            />
           </div>
-        </div>
-      </Seccion>
+        </Seccion>
 
-      <Seccion n="02" titulo={ti.secciones.tiempos}>
-        <div className={GRILLA}>
-          <Histograma
-            id="histograma"
-            titulo={ti.graficos.histograma}
-            tramos={d.histograma.map((h) => ({ clave: h.tramo, cantidad: h.cantidad }))}
-          />
-          <Dispersion
-            id="dispersion"
-            titulo={ti.graficos.dispersion}
-            ejeX={ti.ejeMensajes}
-            ejeY={ti.ejeHoras}
-            series={prioridades.map((p) => ({
-              nombre: (t.prioridades as Record<string, string>)[p] ?? p,
-              puntos: d.dispersion
-                .filter((x) => x.prioridad === p)
-                .map((x) => ({ x: x.mensajes, y: x.horas })),
-            }))}
-            resumen={
-              medDisp === null
-                ? `${ti.graficos.dispersion}: todavía no hay datos de este período.`
-                : `${ti.graficos.dispersion}: ${d.dispersion.length} consultas resueltas; mediana de ${horas(medDisp)}.`
-            }
-          />
-        </div>
-      </Seccion>
+        <Seccion n="04" titulo={ti.secciones.carga}>
+          <div className={GRILLA}>
+            <Categorias
+              id="porArea"
+              titulo={ti.graficos.porArea}
+              filas={d.porArea.map((x) => ({ clave: x.etiqueta, cantidad: x.cantidad }))}
+            />
+            <BarrasVerticales
+              id="porOperadora"
+              titulo={ti.graficos.porOperadora}
+              categorias={d.porOperadora.map((o) => o.etiqueta)}
+              series={[
+                { nombre: ti.asignadas, valores: d.porOperadora.map((o) => o.cantidad) },
+                { nombre: ti.resueltas, valores: d.porOperadora.map((o) => o.resueltas) },
+              ]}
+              resumen={`${ti.graficos.porOperadora}: ${d.porOperadora.length} operadoras con consultas asignadas.`}
+            />
+          </div>
+        </Seccion>
 
-      <Seccion n="03" titulo={ti.secciones.plazos}>
-        <div className={GRILLA}>
-          <BarrasHorizontales
-            id="plazos"
-            titulo={ti.graficos.plazos}
-            destacar={ti.vencidas}
-            filas={[
-              { clave: ti.vencidas, cantidad: r.vencidas },
-              { clave: ti.escaladas, cantidad: r.escaladas },
-              { clave: ti.reabiertas, cantidad: r.reabiertas },
-            ]}
-          />
-          <Categorias id="porPrioridad" titulo={ti.graficos.porPrioridad} filas={filasPrioridad} />
-        </div>
-      </Seccion>
+        <Seccion n="05" titulo={ti.secciones.canalesTemas}>
+          <div className={GRILLA}>
+            <Categorias id="porCanal" titulo={ti.graficos.porCanal} filas={filasCanal} />
+            <Categorias
+              id="porTema"
+              titulo={ti.graficos.porTema}
+              filas={d.porTema.map((x) => ({ clave: x.etiqueta, cantidad: x.cantidad }))}
+            />
+            <Categorias id="porEstado" titulo={ti.graficos.porEstado} filas={filasEstado} />
+          </div>
+        </Seccion>
 
-      <Seccion n="04" titulo={ti.secciones.carga}>
-        <div className={GRILLA}>
-          <Categorias
-            id="porArea"
-            titulo={ti.graficos.porArea}
-            filas={d.porArea.map((x) => ({ clave: x.etiqueta, cantidad: x.cantidad }))}
-          />
-          <BarrasVerticales
-            id="porOperadora"
-            titulo={ti.graficos.porOperadora}
-            categorias={d.porOperadora.map((o) => o.etiqueta)}
-            series={[
-              { nombre: ti.asignadas, valores: d.porOperadora.map((o) => o.cantidad) },
-              { nombre: ti.resueltas, valores: d.porOperadora.map((o) => o.resueltas) },
-            ]}
-            resumen={`${ti.graficos.porOperadora}: ${d.porOperadora.length} operadoras con consultas asignadas.`}
-          />
-        </div>
-      </Seccion>
-
-      <Seccion n="05" titulo={ti.secciones.canalesTemas}>
-        <div className={GRILLA}>
-          <Categorias id="porCanal" titulo={ti.graficos.porCanal} filas={filasCanal} />
-          <Categorias
-            id="porTema"
-            titulo={ti.graficos.porTema}
-            filas={d.porTema.map((x) => ({ clave: x.etiqueta, cantidad: x.cantidad }))}
-          />
-          <Categorias id="porEstado" titulo={ti.graficos.porEstado} filas={filasEstado} />
-        </div>
-      </Seccion>
-
-      <Seccion n="06" titulo={ti.secciones.avisosAltas}>
-        <div className={GRILLA}>
-          <BarrasHorizontales
-            id="avisos"
-            titulo={ti.graficos.avisos}
-            filas={d.avisos.porEstado.map((e) => ({ clave: e.estado, cantidad: e.cantidad }))}
-          />
-          <Altas d={d} agrupar={f.agrupar} />
-        </div>
-        <p className="folio mt-4 normal-case">{ti.avisosTotal(d.avisos.total)}</p>
-      </Seccion>
-      <p className="max-w-[68ch] text-[13px] text-tinta-suave">{ti.nota}</p>
-    </div>
+        <Seccion n="06" titulo={ti.secciones.avisosAltas}>
+          <div className={GRILLA}>
+            <BarrasHorizontales
+              id="avisos"
+              titulo={ti.graficos.avisos}
+              filas={d.avisos.porEstado.map((e) => ({ clave: e.estado, cantidad: e.cantidad }))}
+            />
+            <Altas d={d} agrupar={f.agrupar} />
+          </div>
+          <p className="folio mt-4 normal-case">{ti.avisosTotal(d.avisos.total)}</p>
+        </Seccion>
+        <Seccion n="07" titulo={ti.secciones.misGraficos}>
+          <MisGraficos d={d} agrupar={f.agrupar} />
+        </Seccion>
+        <p className="max-w-[68ch] text-[13px] text-tinta-suave">{ti.nota}</p>
+      </div>
+    </EtapaContexto.Provider>
   );
 }
 
@@ -489,7 +480,7 @@ export function Indicadores() {
   return (
     <ContextoDeReporte.Provider value={{ filtros: textoFiltros, registro }}>
       <div className="flex h-full w-full min-w-0 flex-col">
-        <div className="shrink-0 px-4 pt-4 @3xl:px-6 @3xl:pt-5">
+        <div className="shrink-0 px-4 pt-6 md:px-8">
           <EncabezadoPanel
             titulo={ti.titulo}
             descripcion={ti.descripcion}
@@ -511,11 +502,19 @@ export function Indicadores() {
             }
           />
         </div>
+        <div className="hidden shrink-0 px-4 pb-3 md:px-8 lg:block">
+          <PanelFiltros
+            fila
+            filtros={filtros}
+            cambiar={cambiar}
+            limpiar={limpiar}
+            temas={temas}
+            areas={areas}
+            invalido={invalido}
+          />
+        </div>
         <div className="flex min-h-0 flex-1">
-          <aside className="hidden w-72 shrink-0 overflow-y-auto border-r border-linea p-4 lg:block xl:w-80 xl:p-6">
-            {panel}
-          </aside>
-          <div className="min-h-0 min-w-0 flex-1 overflow-auto px-4 py-4 @3xl:px-6">
+          <div className="min-h-0 min-w-0 flex-1 overflow-auto px-4 py-4 md:px-8">
             {q.isPending ? (
               <Cargando />
             ) : q.isError || !q.data ? (

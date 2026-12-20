@@ -1,8 +1,10 @@
 import * as Dialog from '@radix-ui/react-dialog';
 import { X } from 'lucide-react';
-import type { ReactNode } from 'react';
+import { type ReactNode, useEffect, useState } from 'react';
+import { dejarPasarAlerta } from '../../lib/alertas';
 import { cn } from '../../lib/clases';
 import { t } from '../../textos/es-ar';
+import { Cajon } from './cajon';
 
 type Props = {
   abierto: boolean;
@@ -14,9 +16,9 @@ type Props = {
 
 function Cabecera({ titulo, descripcion }: { titulo: string; descripcion?: string }) {
   return (
-    <div className="doble-regla mb-6 flex items-start justify-between gap-4 pb-3">
+    <div className="mb-6 flex items-start justify-between gap-4">
       <div className="min-w-0">
-        <Dialog.Title className="font-display text-[22px] leading-tight text-tinta">
+        <Dialog.Title className="text-2xl font-semibold leading-tight tracking-tight text-tinta">
           {titulo}
         </Dialog.Title>
         <Dialog.Description
@@ -27,7 +29,7 @@ function Cabecera({ titulo, descripcion }: { titulo: string; descripcion?: strin
       </div>
       <Dialog.Close
         aria-label={t.comun.cerrar}
-        className="grid size-8 shrink-0 place-items-center rounded-control text-tinta hover:bg-papel-3"
+        className="grid size-9 shrink-0 place-items-center rounded-full bg-papel-3 text-tinta transition-colors hover:bg-linea"
       >
         <X className="size-5" strokeWidth={1.5} aria-hidden />
       </Dialog.Close>
@@ -42,9 +44,10 @@ export function Dialogo({ abierto, alCambiar, titulo, descripcion, children }: P
       <Dialog.Portal>
         <Dialog.Overlay className="velo fixed inset-0 z-40 bg-tinta/45" />
         <Dialog.Content
+          onInteractOutside={dejarPasarAlerta}
           className={cn(
             'dialogo fixed top-1/2 left-1/2 z-50 max-h-[90vh] w-[min(32rem,92vw)] -translate-x-1/2 -translate-y-1/2 overflow-auto',
-            'border border-tinta bg-papel p-6 text-tinta shadow-canto',
+            'rounded-[28px] border border-linea bg-papel-2 p-6 text-tinta shadow-[0_30px_80px_-30px_oklch(0.2_0.03_260/0.55)]',
           )}
         >
           <Cabecera titulo={titulo} descripcion={descripcion} />
@@ -56,6 +59,18 @@ export function Dialogo({ abierto, alCambiar, titulo, descripcion, children }: P
 }
 
 /** Hoja lateral (Sheet): entra desde la derecha. Mismas props que `Dialogo` + `ancho` opcional. */
+function useMovil() {
+  const [movil, setMovil] = useState(() => window.matchMedia('(max-width: 767px)').matches);
+  useEffect(() => {
+    const m = window.matchMedia('(max-width: 767px)');
+    const f = () => setMovil(m.matches);
+    m.addEventListener('change', f);
+    return () => m.removeEventListener('change', f);
+  }, []);
+  return movil;
+}
+
+/** Hoja lateral en escritorio; en móvil se muestra como cajón inferior arrastrable. */
 export function Hoja({
   abierto,
   alCambiar,
@@ -64,16 +79,26 @@ export function Hoja({
   children,
   ancho = '28rem',
 }: Props & { ancho?: string }) {
+  const movil = useMovil();
+  if (movil)
+    return (
+      <Cajon abierto={abierto} alCambiar={alCambiar} titulo={titulo} descripcion={descripcion}>
+        {children}
+      </Cajon>
+    );
   return (
     <Dialog.Root open={abierto} onOpenChange={alCambiar}>
       <Dialog.Portal>
-        <Dialog.Overlay className="velo fixed inset-0 z-40 bg-tinta/45" />
+        <Dialog.Overlay className="velo fixed inset-0 z-[60] bg-tinta/45" />
         <Dialog.Content
-          style={{ width: `min(${ancho}, 100vw)` }}
-          className="hoja fixed inset-y-0 right-0 z-50 overflow-auto border-l border-tinta bg-papel p-6 text-tinta shadow-canto"
+          onInteractOutside={dejarPasarAlerta}
+          style={{ width: `min(${ancho}, calc(100vw - 1.5rem))` }}
+          className="hoja fixed inset-y-3 right-3 z-[70] flex flex-col overflow-hidden rounded-[28px] border border-linea bg-papel p-3 text-tinta shadow-[0_30px_80px_-30px_oklch(0.2_0.03_260/0.55)]"
         >
-          <Cabecera titulo={titulo} descripcion={descripcion} />
-          {children}
+          <div className="min-h-0 flex-1 overflow-auto rounded-[22px] border border-linea bg-papel-2 p-6">
+            <Cabecera titulo={titulo} descripcion={descripcion} />
+            {children}
+          </div>
         </Dialog.Content>
       </Dialog.Portal>
     </Dialog.Root>

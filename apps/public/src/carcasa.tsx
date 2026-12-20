@@ -15,7 +15,7 @@ function Logo({ marca, grande }: { marca: Marca | null; grande?: boolean }) {
     <img
       src={marca.logoUrl}
       alt=""
-      className={`${grande ? 'size-14' : 'size-9'} shrink-0 border border-linea bg-papel object-contain p-1`}
+      className={`${grande ? 'size-14' : 'size-9'} shrink-0 rounded-xl border border-linea bg-papel-2 object-contain p-1`}
     />
   );
 }
@@ -42,7 +42,7 @@ export function Carcasa({
         {t.saltar}
       </a>
 
-      <aside className="grano relative hidden bg-principal text-sobre-principal lg:sticky lg:top-0 lg:flex lg:h-dvh lg:flex-col lg:justify-between lg:p-12">
+      <aside className="relative hidden bg-principal text-sobre-principal lg:sticky lg:top-0 lg:flex lg:h-dvh lg:flex-col lg:justify-between lg:p-12">
         <div className="flex flex-col gap-8">
           <Logo marca={marca} grande />
           {marca ? (
@@ -51,7 +51,7 @@ export function Carcasa({
             </p>
           ) : cargando ? (
             <div className="flex flex-col gap-3" aria-hidden="true">
-              <div className="animar-pulso h-12 w-4/5 bg-sobre-principal/25" />
+              <div className="animar-pulso h-12 w-4/5 rounded-2xl bg-sobre-principal/25" />
               <div className="animar-pulso h-12 w-3/5 bg-sobre-principal/25" />
             </div>
           ) : null}
@@ -63,8 +63,8 @@ export function Carcasa({
 
       <div className="flex min-h-dvh flex-col">
         <header className="lg:hidden">
-          <div className="grano h-1.5 bg-principal" />
-          <div className="doble-regla mx-5 mb-1 flex items-center gap-3 py-3">
+          <div className="h-1.5 bg-principal" />
+          <div className="mx-5 mb-1 flex items-center gap-3 py-3">
             <Logo marca={marca} />
             {marca ? (
               <p className="min-w-0 text-balance break-words font-display text-lg leading-tight text-principal-texto">
@@ -84,7 +84,7 @@ export function Carcasa({
         </main>
 
         {pie ? (
-          <footer className="sticky bottom-0 z-10 border-t border-tinta bg-papel pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3">
+          <footer className="sticky bottom-0 z-10 border-t border-linea bg-papel pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3">
             <div className="mx-auto flex w-full max-w-lg gap-3 px-5 lg:px-12">{pie}</div>
           </footer>
         ) : null}

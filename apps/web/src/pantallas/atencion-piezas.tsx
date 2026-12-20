@@ -23,23 +23,23 @@ export function useAhora(intervaloMs = 60_000): number {
 }
 
 /**
- * Ancho real del contenedor (no del viewport): cambia cuando la barra lateral se abre o se cierra.
- * Devuelve la ref para el elemento y su ancho en px.
+ * Indica si el contenedor (no el viewport) alcanza el ancho mínimo dado. Solo cambia el estado al
+ * cruzar el umbral, así la pantalla no se vuelve a dibujar en cada paso de la animación de la barra.
  */
-export function useAnchoContenedor(): [RefObject<HTMLDivElement | null>, number] {
+export function useAnchoContenedor(minimo: number): [RefObject<HTMLDivElement | null>, boolean] {
   const ref = useRef<HTMLDivElement | null>(null);
-  const [ancho, setAncho] = useState(() => window.innerWidth);
+  const [alcanza, setAlcanza] = useState(() => window.innerWidth >= minimo);
   useLayoutEffect(() => {
     const el = ref.current;
     if (!el) return;
-    setAncho(el.getBoundingClientRect().width);
+    setAlcanza(el.getBoundingClientRect().width >= minimo);
     const obs = new ResizeObserver(([e]) => {
-      if (e) setAncho(e.contentRect.width);
+      if (e) setAlcanza(e.contentRect.width >= minimo);
     });
     obs.observe(el);
     return () => obs.disconnect();
-  }, []);
-  return [ref, ancho];
+  }, [minimo]);
+  return [ref, alcanza];
 }
 
 /**

@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { Boton } from '../componentes/ui/boton';
-import { Campo, Casilla, Entrada, Selector } from '../componentes/ui/campos';
+import { Campo, Entrada, Interruptor, Selector } from '../componentes/ui/campos';
 import { ATAJOS, type Atajo, rangoDeAtajo } from '../lib/reportes/fechas';
 import type { Filtros } from '../lib/reportes/filtros';
 import { t } from '../textos/es-ar';
@@ -50,7 +50,7 @@ export function PanelFiltros({
     <form
       className={
         fila
-          ? 'flex flex-wrap items-end gap-x-4 gap-y-3 [&_label]:min-w-36 [&_select]:min-w-36'
+          ? 'flex flex-wrap items-center gap-2 [&_label:has(select)]:text-[0px] [&_label:has(input[type=date])]:text-[0px] [&_label:has(select)]:gap-0 [&_select]:text-[13px] [&_input]:text-[13px] [&_select]:h-10 [&_input]:h-10 [&_select]:min-w-32'
           : 'grid content-start gap-4'
       }
       onSubmit={(e) => e.preventDefault()}
@@ -73,7 +73,7 @@ export function PanelFiltros({
           ))}
         </Selector>
       </Campo>
-      <div className={fila ? 'flex gap-3' : 'grid grid-cols-2 gap-3'}>
+      <div className={fila ? 'flex gap-2' : 'grid grid-cols-2 gap-3'}>
         <Campo etiqueta={ti.desde}>
           <Entrada
             type="date"
@@ -102,10 +102,7 @@ export function PanelFiltros({
       ) : null}
       {/* biome-ignore lint/a11y/noLabelWithoutControl: la casilla va dentro del label */}
       <label className="flex min-h-9 items-center gap-2 text-[13px] pointer-coarse:min-h-11">
-        <Casilla
-          checked={filtros.comparar}
-          onChange={(e) => cambiar({ comparar: e.target.checked })}
-        />
+        <Interruptor checked={filtros.comparar} onCheckedChange={(v) => cambiar({ comparar: v })} />
         {ti.comparar}
       </label>
       <Campo etiqueta={ti.agrupar}>

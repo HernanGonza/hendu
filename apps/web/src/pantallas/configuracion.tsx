@@ -4,10 +4,10 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
 import { Boton } from '../componentes/ui/boton';
 import { AreaDeTexto, Campo, Entrada, Selector } from '../componentes/ui/campos';
-import { Dialogo } from '../componentes/ui/dialogo';
 import { EncabezadoPanel } from '../componentes/ui/encabezado-panel';
 import { Esqueleto, EstadoError } from '../componentes/ui/estados';
 import { avisar } from '../componentes/ui/notificaciones';
+import { confirmar } from '../lib/alertas';
 import { api } from '../lib/api';
 import { claveSesion } from '../lib/sesion';
 import { t } from '../textos/es-ar';
@@ -71,7 +71,11 @@ function Marca({ conf }: { conf: Conf }) {
     <form
       onSubmit={(e) => {
         e.preventDefault();
-        guardar.mutate(m);
+        void confirmar({
+          titulo: '¿Guardar los cambios de marca?',
+          texto: 'Los colores y nombres se aplican enseguida a todos los usuarios.',
+          confirmar: 'Guardar',
+        }).then((ok) => ok && guardar.mutate(m));
       }}
     >
       <GrillaFormulario>
@@ -185,7 +189,10 @@ function Atencion({ conf }: { conf: Conf }) {
     <form
       onSubmit={(e) => {
         e.preventDefault();
-        guardar.mutate(a);
+        void confirmar({
+          titulo: '¿Guardar los cambios de atención?',
+          confirmar: 'Guardar',
+        }).then((ok) => ok && guardar.mutate(a));
       }}
     >
       <GrillaFormulario>
@@ -236,6 +243,12 @@ function AreasYPlazos({ conf }: { conf: Conf }) {
   const [nombre, setNombre] = useState('');
   const crear = useGuardar('/configuracion/areas', 'POST');
   async function cambiarTema(id: string, cambios: Partial<Conf['temas'][number]>) {
+    const ok = await confirmar({
+      titulo: '¿Guardar el cambio en este tema?',
+      texto: 'Cambia el plazo o el área de las consultas nuevas de este tema.',
+      confirmar: 'Guardar',
+    });
+    if (!ok) return;
     const tema = { ...(conf.temas.find((x) => x.id === id) as Conf['temas'][number]), ...cambios };
     try {
       await api(`/configuracion/temas/${id}`, {
@@ -251,10 +264,10 @@ function AreasYPlazos({ conf }: { conf: Conf }) {
   return (
     <div className="grid gap-x-10 gap-y-10 @4xl:grid-cols-[minmax(0,20rem)_minmax(0,1fr)]">
       <section aria-labelledby="areas-h" className="min-w-0">
-        <h3 id="areas-h" className="doble-regla mb-3 pb-2 font-display text-[18px]">
+        <h3 id="areas-h" className="mb-3 text-lg font-semibold tracking-tight">
           Áreas
         </h3>
-        <ul className="mb-4 border-t border-linea">
+        <ul className="tarjeta mb-4 divide-y divide-linea px-4">
           {conf.areas.map((a) => (
             <li key={a.id} className="border-b border-linea py-2 text-[14px]">
               {a.nombre}
@@ -265,7 +278,14 @@ function AreasYPlazos({ conf }: { conf: Conf }) {
           className="flex gap-2"
           onSubmit={(e) => {
             e.preventDefault();
-            crear.mutate({ nombre, emailAviso: null }, { onSuccess: () => setNombre('') });
+            void confirmar({
+              titulo: `¿Crear el área “${nombre}”?`,
+              confirmar: 'Crear',
+            }).then(
+              (ok) =>
+                ok &&
+                crear.mutate({ nombre, emailAviso: null }, { onSuccess: () => setNombre('') }),
+            );
           }}
         >
           <Entrada
@@ -280,7 +300,7 @@ function AreasYPlazos({ conf }: { conf: Conf }) {
         </form>
       </section>
       <section aria-labelledby="temas-h" className="min-w-0">
-        <h3 id="temas-h" className="doble-regla mb-3 pb-2 font-display text-[18px]">
+        <h3 id="temas-h" className="mb-3 text-lg font-semibold tracking-tight">
           Temas y plazos
         </h3>
         <ul>
@@ -362,19 +382,27 @@ function Horarios({ conf }: { conf: Conf }) {
     <form
       onSubmit={(e) => {
         e.preventDefault();
-        guardar.mutate(
-          tramos.map((tr) => ({
-            diaSemana: tr.diaSemana,
-            desde: hhmm(tr.desde),
-            hasta: hhmm(tr.hasta),
-          })),
+        void confirmar({
+          titulo: '¿Guardar los horarios?',
+          texto: 'Cambian los avisos de fuera de horario y los plazos hábiles.',
+          confirmar: 'Guardar',
+        }).then(
+          (ok) =>
+            ok &&
+            guardar.mutate(
+              tramos.map((tr) => ({
+                diaSemana: tr.diaSemana,
+                desde: hhmm(tr.desde),
+                hasta: hhmm(tr.hasta),
+              })),
+            ),
         );
       }}
     >
       <p className="mb-3 max-w-[68ch] text-[13px] text-tinta-suave">
         Los plazos en horas hábiles solo cuentan dentro de estos horarios.
       </p>
-      <ul className="border-t border-tinta">
+      <ul className="tarjeta divide-y divide-linea px-4">
         {tramos.map((tr, i) => (
           <li
             key={tr.id}
@@ -452,7 +480,6 @@ function Rapidas({ conf }: { conf: Conf }) {
   const cliente = useQueryClient();
   const [atajo, setAtajo] = useState('');
   const [texto, setTexto] = useState('');
-  const [aBorrar, setABorrar] = useState<{ id: string; atajo: string } | null>(null);
   const crear = useGuardar('/configuracion/rapidas', 'POST');
   async function borrar(id: string) {
     try {
@@ -465,7 +492,7 @@ function Rapidas({ conf }: { conf: Conf }) {
   }
   return (
     <div className="grid gap-x-10 gap-y-8 @4xl:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
-      <ul className="min-w-0 border-t border-tinta">
+      <ul className="tarjeta min-w-0 divide-y divide-linea px-4">
         {conf.rapidas.map((r) => (
           <li
             key={r.id}
@@ -478,7 +505,16 @@ function Rapidas({ conf }: { conf: Conf }) {
             <Boton
               variante="fantasma"
               tamano="sm"
-              onClick={() => setABorrar({ id: r.id, atajo: r.atajo })}
+              onClick={() =>
+                void confirmar({
+                  titulo: `¿Borrar la respuesta rápida /${r.atajo}?`,
+                  texto: 'No se puede deshacer.',
+                  confirmar: 'Borrar',
+                  peligrosa: true,
+                }).then((ok) => {
+                  if (ok) void borrar(r.id);
+                })
+              }
             >
               Borrar
             </Boton>
@@ -489,14 +525,21 @@ function Rapidas({ conf }: { conf: Conf }) {
         className="grid content-start gap-4"
         onSubmit={(e) => {
           e.preventDefault();
-          crear.mutate(
-            { atajo, texto },
-            {
-              onSuccess: () => {
-                setAtajo('');
-                setTexto('');
-              },
-            },
+          void confirmar({
+            titulo: `¿Crear la respuesta rápida /${atajo}?`,
+            confirmar: 'Crear',
+          }).then(
+            (ok) =>
+              ok &&
+              crear.mutate(
+                { atajo, texto },
+                {
+                  onSuccess: () => {
+                    setAtajo('');
+                    setTexto('');
+                  },
+                },
+              ),
           );
         }}
       >
@@ -515,27 +558,6 @@ function Rapidas({ conf }: { conf: Conf }) {
           Agregar respuesta rápida
         </Boton>
       </form>
-      <Dialogo
-        abierto={aBorrar !== null}
-        alCambiar={(a) => !a && setABorrar(null)}
-        titulo={`¿Borrar /${aBorrar?.atajo ?? ''}?`}
-      >
-        <div className="flex justify-end gap-2">
-          <Boton variante="secundario" onClick={() => setABorrar(null)}>
-            {t.comun.cancelar}
-          </Boton>
-          <Boton
-            variante="peligro"
-            onClick={() => {
-              const id = aBorrar?.id;
-              setABorrar(null);
-              if (id) void borrar(id);
-            }}
-          >
-            Borrar
-          </Boton>
-        </div>
-      </Dialogo>
     </div>
   );
 }
@@ -550,7 +572,11 @@ function Consentimientos({ conf }: { conf: Conf }) {
     <form
       onSubmit={(e) => {
         e.preventDefault();
-        crear.mutate({ tipo, texto });
+        void confirmar({
+          titulo: '¿Publicar esta nueva versión del texto?',
+          texto: 'Queda registrada como una versión nueva con fecha y usuario.',
+          confirmar: 'Publicar',
+        }).then((ok) => ok && crear.mutate({ tipo, texto }));
       }}
     >
       <p className="mb-3 max-w-[68ch] text-[13px] text-tinta-suave">
@@ -599,7 +625,7 @@ export function Configuracion() {
   const q = useQuery({ queryKey: ['configuracion'], queryFn: () => api<Conf>('/configuracion') });
   return (
     <div className="flex h-full w-full min-w-0 flex-col">
-      <div className="shrink-0 px-4 pt-4 @3xl:px-6 @3xl:pt-5">
+      <div className="shrink-0 px-4 pt-6 md:px-8">
         <EncabezadoPanel titulo={t.config.titulo} />
       </div>
       {q.data ? (
@@ -610,26 +636,22 @@ export function Configuracion() {
         >
           <Pestanas.List
             aria-label={t.config.secciones}
-            className="flex shrink-0 flex-wrap gap-x-1 border-b border-linea px-4 @3xl:w-56 @3xl:flex-col @3xl:flex-nowrap @3xl:border-b-0 @3xl:border-r @3xl:px-0 @3xl:py-2"
+            className="flex shrink-0 flex-wrap gap-1 px-4 pb-2 md:px-8 @3xl:w-72 @3xl:flex-col @3xl:flex-nowrap @3xl:pr-0 @3xl:pb-0"
           >
-            {SECCIONES.map(([id, nombre], i) => (
+            {SECCIONES.map(([id, nombre], _i) => (
               <Pestanas.Trigger
                 key={id}
                 value={id}
-                className="flex min-h-11 items-baseline gap-2 border-b-2 border-transparent px-2 py-2 text-left text-[14px] text-tinta-suave hover:text-tinta data-[state=active]:border-principal data-[state=active]:font-semibold data-[state=active]:text-principal-texto @3xl:border-b-0 @3xl:border-l-[3px] @3xl:px-4 @3xl:data-[state=active]:border-principal"
+                className="flex min-h-11 items-center gap-2 rounded-full px-4 py-2 text-left text-[14px] font-medium text-tinta-suave transition-colors hover:bg-papel-3 hover:text-tinta data-[state=active]:bg-tinta data-[state=active]:text-papel"
               >
-                <span className="folio">{String(i + 1).padStart(2, '0')}</span>
                 {nombre}
               </Pestanas.Trigger>
             ))}
           </Pestanas.List>
-          <div className="min-h-0 min-w-0 flex-1 overflow-auto px-4 pt-4 @3xl:px-6">
-            {SECCIONES.map(([id, nombre], i) => (
+          <div className="min-h-0 min-w-0 flex-1 overflow-auto px-4 pt-2 md:px-8">
+            {SECCIONES.map(([id, nombre], _i) => (
               <Pestanas.Content key={id} value={id} className="pb-6">
-                <h2 className="mb-4 flex items-baseline gap-3 font-display text-[22px] text-tinta">
-                  <span className="folio">{String(i + 1).padStart(2, '0')}</span>
-                  {nombre}
-                </h2>
+                <h2 className="mb-4 text-2xl font-semibold tracking-tight text-tinta">{nombre}</h2>
                 {id === 'marca' ? <Marca conf={q.data} /> : null}
                 {id === 'atencion' ? <Atencion conf={q.data} /> : null}
                 {id === 'areas' ? <AreasYPlazos conf={q.data} /> : null}

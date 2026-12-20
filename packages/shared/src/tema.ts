@@ -151,17 +151,18 @@ export function construirTema(
   // Matiz de la marca; si la marca casi no tiene color (grises) el papel queda neutro cálido.
   const marca = hexAOklch(principal);
   const croma = marca.c < 0.02 ? 0 : 1;
-  const h = croma === 0 ? 1.2 : marca.h;
-  const papel = oklchAHex({ l: oscuro ? 0.18 : 0.975, c: 0.012 * (croma || 0.6), h });
-  const papel2 = oklchAHex({ l: oscuro ? 0.215 : 0.952, c: 0.014 * (croma || 0.6), h });
-  const papel3 = oklchAHex({ l: oscuro ? 0.26 : 0.925, c: 0.016 * (croma || 0.6), h });
-  const tinta = oklchAHex({ l: oscuro ? 0.93 : 0.22, c: 0.016 * (croma || 0.6), h });
-  const tintaSuave = ajustarContraste(
-    oklchAHex({ l: oscuro ? 0.76 : 0.45, c: 0.016 * (croma || 0.6), h }),
-    papel3,
-    4.8,
-    !oscuro,
-  );
+  // En oscuro el papel lleva más croma: marrón/carbón cálido con el matiz de la marca, no gris.
+  const _k = oscuro ? 0.55 : 1;
+  // Claro: el papel toma el matiz de la marca. Oscuro: carbón cálido (marrón) con un toque del matiz de marca.
+  const CALIDO = 1.0; // ~57°
+  const dif = Math.atan2(Math.sin(marca.h - CALIDO), Math.cos(marca.h - CALIDO));
+  const _h = croma === 0 ? 1.2 : oscuro ? CALIDO + dif * 0.22 : marca.h;
+  // Superficies frías y limpias (azul-gris muy tenue); la marca solo aparece en el acento.
+  const papel = oscuro ? '#0b0d12' : '#f3f4f7';
+  const papel2 = oscuro ? '#12151c' : '#ffffff';
+  const papel3 = oscuro ? '#1a1e28' : '#eceef3';
+  const tinta = oscuro ? '#eef1f6' : '#0f172a';
+  const tintaSuave = ajustarContraste(oscuro ? '#9aa3b5' : '#5a6376', papel3, 4.8, !oscuro);
   const textoMarca = (color: string) => ajustarContraste(color, papel3, 4.8, !oscuro);
   return {
     '--color-principal': principal,
@@ -178,7 +179,8 @@ export function construirTema(
     '--papel-3': papel3,
     '--tinta': tinta,
     '--tinta-suave': tintaSuave,
-    '--linea': mezcla(tinta, papel, 0.8),
+    // Bordes con el color de la organización, apenas mezclado con el fondo para que no pesen.
+    '--linea': mezcla(principal, oscuro ? '#242936' : '#e4e7ee', oscuro ? 0.62 : 0.5),
   };
 }
 

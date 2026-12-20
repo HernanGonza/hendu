@@ -22,17 +22,25 @@ export function EncabezadoPanel({
   className?: string;
 }) {
   const Titulo = `h${nivel}` as const;
+  const subtitulo = meta ?? descripcion;
   return (
     <header
       className={cn(
-        'doble-regla mb-2 flex flex-wrap items-end justify-between gap-x-4 gap-y-2 pb-3',
+        'mb-4 flex min-h-[4.25rem] flex-wrap items-start justify-between gap-x-4 gap-y-3',
         className,
       )}
     >
       <div className="min-w-0">
-        {meta ? <div className="folio mb-1">{meta}</div> : null}
-        <Titulo className="font-display text-[22px] leading-tight text-tinta">{titulo}</Titulo>
-        {descripcion ? <p className="mt-1 text-[13px] text-tinta-suave">{descripcion}</p> : null}
+        <Titulo
+          className={cn(
+            'font-semibold tracking-tight text-tinta',
+            nivel === 1 ? 'text-3xl leading-9' : 'text-2xl leading-8',
+          )}
+        >
+          {titulo}
+        </Titulo>
+        {subtitulo ? <p className="mt-1 text-sm text-tinta-suave">{subtitulo}</p> : null}
+        {meta && descripcion ? <p className="text-sm text-tinta-suave">{descripcion}</p> : null}
       </div>
       {acciones ? <div className="flex flex-wrap items-center gap-2">{acciones}</div> : null}
     </header>

@@ -45,3 +45,36 @@ export const respuestaReporte = z.object({
 });
 export type RespuestaReporte = z.infer<typeof respuestaReporte>;
 export type ResumenReporte = RespuestaReporte['resumen'];
+
+// Gráficos propios de Indicadores: qué se mide (datos del reporte) y cómo se dibuja.
+export const MEDIDAS_GRAFICO = [
+  'serie',
+  'altas',
+  'porEstado',
+  'porTema',
+  'porCanal',
+  'porArea',
+  'porPrioridad',
+  'porOperadora',
+  'histograma',
+  'avisos',
+  'dispersion',
+] as const;
+export const TIPOS_GRAFICO = [
+  'barras',
+  'horizontales',
+  'linea',
+  'area',
+  'apiladas',
+  'puntos',
+  'dona',
+  'torta',
+  'dispersion',
+] as const;
+export const graficoGuardadoEntrada = z.object({
+  titulo: z.string().trim().min(1).max(80),
+  medida: z.enum(MEDIDAS_GRAFICO),
+  tipo: z.enum(TIPOS_GRAFICO),
+});
+export type GraficoGuardadoEntrada = z.infer<typeof graficoGuardadoEntrada>;
+export type GraficoGuardado = GraficoGuardadoEntrada & { id: string };

@@ -1,15 +1,17 @@
 import type { EstadoConsulta } from '@plataforma/shared';
 import { useQuery } from '@tanstack/react-query';
 import { Link, useNavigate, useParams } from '@tanstack/react-router';
-import { ArrowLeft, Check, Search, X } from 'lucide-react';
-import { type ReactNode, useState } from 'react';
+import { ArrowLeft, Check, PanelRight, Rows3, Search, X } from 'lucide-react';
+import { type ReactNode, useRef, useState } from 'react';
+import { Drawer } from 'vaul';
 import { Boton } from '../componentes/ui/boton';
-import { Entrada, Selector } from '../componentes/ui/campos';
+import { Casilla, Entrada, Selector } from '../componentes/ui/campos';
 import { EncabezadoPanel } from '../componentes/ui/encabezado-panel';
 import { Esqueleto, EstadoError, EstadoVacio } from '../componentes/ui/estados';
 import { Folio } from '../componentes/ui/folio';
 import { Etiqueta, InsigniaEstado } from '../componentes/ui/insignias';
 import { Sello } from '../componentes/ui/sello';
+import { dejarPasarAlerta } from '../lib/alertas';
 import { api } from '../lib/api';
 import { cn } from '../lib/clases';
 import { useEtiquetas } from '../lib/etiquetas';
@@ -70,14 +72,26 @@ type Ficha = {
 };
 
 const TH =
-  'px-3 text-left align-middle font-mono text-[11px] font-medium uppercase tracking-[0.04em] text-tinta-suave';
+  'px-3 text-left align-middle text-[13px] font-normal text-tinta-suave first:rounded-l-[10px] last:rounded-r-[10px]';
 
 export function Afiliados() {
   const { id } = useParams({ strict: false }) as { id?: string };
+  // Se conserva la última ficha mientras el cajón sale, para que no se vacíe a mitad de la animación.
+  const ultimoId = useRef(id);
+  if (id) ultimoId.current = id;
+  const idMostrado = id ?? ultimoId.current;
   const et = useEtiquetas();
   const navegar = useNavigate();
   const [q, setQ] = useState('');
   const [estado, setEstado] = useState('');
+  const [vista, setVista] = useState<'cajon' | 'junto'>(() =>
+    localStorage.getItem('afiliados-vista') === 'junto' ? 'junto' : 'cajon',
+  );
+  const junto = vista === 'junto';
+  const elegirVista = (v: 'cajon' | 'junto') => {
+    localStorage.setItem('afiliados-vista', v);
+    setVista(v);
+  };
   const lista = useQuery({
     queryKey: ['afiliados', q],
     queryFn: () => api<Fila[]>(`/afiliados?q=${encodeURIComponent(q)}`),
@@ -88,29 +102,61 @@ export function Afiliados() {
   return (
     <div
       className={cn(
-        'grid h-full grid-cols-1 bg-papel',
-        id && 'lg:grid-cols-[minmax(24rem,30rem)_minmax(0,1fr)]',
+        'h-full bg-papel',
+        junto
+          ? 'grid grid-cols-1 lg:grid-cols-[minmax(24rem,36rem)_minmax(0,1fr)]'
+          : 'overflow-auto',
       )}
     >
       <section
         aria-label={et.capitalizar(et.padron)}
-        className={cn('min-h-0 flex-col border-linea lg:border-r', id ? 'hidden lg:flex' : 'flex')}
+        className={cn(
+          'flex w-full flex-col px-4 pb-10 md:px-8',
+          junto && 'min-h-0 overflow-auto lg:px-4',
+          junto && id && 'max-lg:hidden',
+        )}
       >
-        <div className="px-4 pt-5 pb-3">
+        <div className="pt-6 pb-3">
           <EncabezadoPanel
             titulo={et.capitalizar(et.padron)}
             meta={lista.isSuccess ? x.conteo(filas.length) : undefined}
-            className="mb-3"
+            acciones={
+              <fieldset className="pozo m-0 hidden gap-0.5 p-0.5 lg:inline-flex">
+                <legend className="sr-only">{x.vista}</legend>
+                {(
+                  [
+                    ['cajon', PanelRight, x.vistaCajon],
+                    ['junto', Rows3, x.vistaJunto],
+                  ] as const
+                ).map(([v, Icono, texto]) => (
+                  <button
+                    key={v}
+                    type="button"
+                    aria-pressed={vista === v}
+                    title={texto}
+                    aria-label={texto}
+                    onClick={() => elegirVista(v)}
+                    className={cn(
+                      'grid size-9 place-items-center rounded-control transition-colors',
+                      vista === v ? 'bg-tinta text-papel' : 'text-tinta-suave hover:text-tinta',
+                    )}
+                  >
+                    <Icono className="size-4" strokeWidth={1.6} aria-hidden />
+                  </button>
+                ))}
+              </fieldset>
+            }
+            className="mb-5"
           />
           <div className="flex flex-wrap gap-2">
             <div className="relative min-w-48 flex-1">
               <Search
-                className="absolute top-3 left-3 size-4 text-tinta-suave"
+                className="absolute top-1/2 left-4 size-4 -translate-y-1/2 text-tinta-suave"
                 strokeWidth={1.5}
                 aria-hidden
               />
               <Entrada
-                className="pl-9"
+                className="h-12 rounded-full pl-11"
                 value={q}
                 onChange={(e) => setQ(e.target.value)}
                 placeholder={x.buscar}
@@ -121,7 +167,7 @@ export function Afiliados() {
               aria-label={x.filtroEstado}
               value={estado}
               onChange={(e) => setEstado(e.target.value)}
-              className="w-auto min-w-32 max-md:h-11"
+              className="h-12 w-auto min-w-40 rounded-full max-md:h-12"
             >
               <option value="">{`${x.filtroEstado}: ${x.todos}`}</option>
               {estados.map((e) => (
@@ -132,7 +178,7 @@ export function Afiliados() {
             </Selector>
           </div>
         </div>
-        <div className="min-h-0 flex-1 overflow-auto">
+        <div className="mt-3">
           {lista.isPending ? (
             <div className="space-y-px px-4" role="status" aria-label={t.comun.cargando}>
               {[0, 1, 2, 3, 4, 5].map((i) => (
@@ -144,7 +190,10 @@ export function Afiliados() {
           {lista.isSuccess && filas.length > 0 ? (
             <ul className="md:hidden">
               {filas.map((a) => (
-                <li key={a.id} className="border-b border-linea">
+                <li
+                  key={a.id}
+                  className="mb-2 rounded-2xl bg-papel-2 shadow-[0_8px_24px_-18px_oklch(0.25_0.03_260/0.35)]"
+                >
                   <Link
                     to="/afiliados/$id"
                     params={{ id: a.id }}
@@ -164,80 +213,130 @@ export function Afiliados() {
             </ul>
           ) : null}
           {lista.isSuccess && filas.length > 0 ? (
-            <table className="hidden w-full border-collapse text-[13px] md:table">
-              <thead>
-                <tr className="sticky top-0 z-10 h-8 border-y border-tinta bg-papel-2">
-                  <th scope="col" className={cn(TH, 'w-20')}>
-                    {x.colNumero}
-                  </th>
-                  <th scope="col" className={TH}>
-                    {x.colNombre}
-                  </th>
-                  {id ? null : (
-                    <th scope="col" className={cn(TH, 'hidden md:table-cell')}>
-                      {et.capitalizar(et.empleador)}
+            <div className="tarjeta hidden overflow-hidden md:block">
+              <table className="w-full border-collapse text-sm">
+                <thead>
+                  <tr className="h-11 bg-papel-3/60">
+                    <th scope="col" className={cn(TH, 'w-10')}>
+                      <Casilla aria-label="Seleccionar todo" />
                     </th>
-                  )}
-                  <th scope="col" className={TH}>
-                    {x.colEstado}
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                {filas.map((a) => (
-                  <tr
-                    key={a.id}
-                    onClick={() => void navegar({ to: '/afiliados/$id', params: { id: a.id } })}
-                    className={cn(
-                      'h-12 cursor-pointer border-b border-linea hover:bg-papel-2',
-                      id === a.id && 'shadow-[inset_3px_0_0_var(--color-principal)]',
-                    )}
-                  >
-                    <td className="folio px-3 align-middle">{a.numero ?? '—'}</td>
-                    <td className="px-3 align-middle">
-                      <Link
-                        to="/afiliados/$id"
-                        params={{ id: a.id }}
-                        aria-current={id === a.id ? 'page' : undefined}
-                        className={cn(
-                          'block font-semibold text-tinta',
-                          id === a.id && 'text-principal-texto',
-                        )}
-                      >
-                        {a.nombre}
-                      </Link>
-                    </td>
+                    <th scope="col" className={cn(TH, 'w-20')}>
+                      {x.colNumero}
+                    </th>
+                    <th scope="col" className={TH}>
+                      {x.colNombre}
+                    </th>
                     {id ? null : (
-                      <td className="hidden px-3 align-middle text-tinta-suave md:table-cell">
-                        {a.empleador ?? 'Sin dato'}
-                      </td>
+                      <th scope="col" className={cn(TH, 'hidden md:table-cell')}>
+                        {et.capitalizar(et.empleador)}
+                      </th>
                     )}
-                    <td className="px-3 align-middle">
-                      <Sello chico tono={tonoAfiliado(a.estado)}>
-                        {a.estado}
-                      </Sello>
-                    </td>
+                    <th scope="col" className={TH}>
+                      {x.colEstado}
+                    </th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+                <tbody>
+                  {filas.map((a) => (
+                    <tr
+                      key={a.id}
+                      onClick={() => void navegar({ to: '/afiliados/$id', params: { id: a.id } })}
+                      className={cn(
+                        'h-16 cursor-pointer border-t border-linea transition-colors hover:bg-papel-3/50',
+                        id === a.id && 'bg-papel-3/60',
+                      )}
+                    >
+                      {/* biome-ignore lint/a11y/useKeyWithClickEvents: solo evita que la casilla abra la ficha */}
+                      <td className="px-3 align-middle" onClick={(e) => e.stopPropagation()}>
+                        <Casilla aria-label={`Seleccionar ${a.nombre}`} />
+                      </td>
+                      <td className="px-3 align-middle font-mono text-tinta-suave">
+                        {a.numero ?? '—'}
+                      </td>
+                      <td className="px-3 align-middle">
+                        <Link
+                          to="/afiliados/$id"
+                          params={{ id: a.id }}
+                          aria-current={id === a.id ? 'page' : undefined}
+                          className={cn(
+                            'block font-semibold text-tinta',
+                            id === a.id && 'text-principal-texto',
+                          )}
+                        >
+                          {a.nombre}
+                        </Link>
+                      </td>
+                      {id ? null : (
+                        <td className="hidden px-3 align-middle text-tinta-suave md:table-cell">
+                          {a.empleador ?? 'Sin dato'}
+                        </td>
+                      )}
+                      <td className="px-3 align-middle">
+                        <Sello chico tono={tonoAfiliado(a.estado)}>
+                          {a.estado}
+                        </Sello>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           ) : null}
           {lista.isSuccess && filas.length === 0 ? (
-            <EstadoVacio ilustracion="ficha" titulo={x.sinResultados} />
+            <EstadoVacio ilustracion="ficha" titulo={x.elegirUno} />
           ) : null}
         </div>
       </section>
-      {id ? (
-        <section className="min-h-0 overflow-auto px-4 pt-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] sm:px-8">
-          <Boton comoHijo variante="fantasma" tamano="sm" className="mb-4 -ml-3 min-h-11 lg:hidden">
-            <Link to="/afiliados">
-              <ArrowLeft className="size-4" strokeWidth={1.5} aria-hidden />
-              {et.capitalizar(et.padron)}
-            </Link>
-          </Boton>
-          <FichaAfiliado id={id} />
-        </section>
-      ) : null}
+      {junto ? (
+        id ? (
+          <div className="min-h-0 p-3 lg:pl-0">
+            <div className="h-full min-h-0 overflow-auto rounded-[22px] border border-linea bg-papel-2 px-6 pt-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] shadow-[0_8px_24px_-18px_oklch(0.25_0.03_260/0.35)]">
+              <Boton
+                comoHijo
+                variante="fantasma"
+                tamano="sm"
+                className="mb-4 -ml-3 min-h-11 lg:hidden"
+              >
+                <Link to="/afiliados">
+                  <ArrowLeft className="size-4" strokeWidth={1.5} aria-hidden />
+                  {et.capitalizar(et.padron)}
+                </Link>
+              </Boton>
+              <FichaAfiliado id={id} />
+            </div>
+          </div>
+        ) : (
+          <div className="hidden min-h-0 p-3 lg:block lg:pl-0">
+            <div className="grid h-full place-items-center rounded-[22px] border border-linea bg-papel-2">
+              <EstadoVacio ilustracion="ficha" titulo={x.elegirUno} />
+            </div>
+          </div>
+        )
+      ) : (
+        <Drawer.Root
+          open={Boolean(id)}
+          direction="right"
+          onOpenChange={(abierto) => {
+            if (!abierto) void navegar({ to: '/afiliados' });
+          }}
+        >
+          <Drawer.Portal>
+            <Drawer.Overlay className="fixed inset-0 z-40 bg-black/30" />
+            <Drawer.Content
+              onInteractOutside={dejarPasarAlerta}
+              className="fixed inset-y-3 right-3 z-50 flex w-[min(680px,calc(100vw-1.5rem))] flex-col overflow-hidden rounded-[28px] border border-linea bg-papel p-3 text-tinta shadow-[0_30px_80px_-30px_oklch(0.2_0.03_260/0.55)] outline-none"
+            >
+              <Drawer.Title className="sr-only">{et.capitalizar(et.padron)}</Drawer.Title>
+              <Drawer.Description className="sr-only">
+                {et.capitalizar(et.padron)}
+              </Drawer.Description>
+              <div className="h-full min-h-0 overflow-auto rounded-[22px] border border-linea bg-papel-2 px-6 pt-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] shadow-[0_8px_24px_-18px_oklch(0.25_0.03_260/0.35)]">
+                {idMostrado ? <FichaAfiliado id={idMostrado} /> : null}
+              </div>
+            </Drawer.Content>
+          </Drawer.Portal>
+        </Drawer.Root>
+      )}
     </div>
   );
 }
@@ -256,9 +355,7 @@ const Permiso = ({ ok, texto }: { ok: boolean; texto: string }) => (
 function Seccion({ titulo, children }: { titulo: string; children: ReactNode }) {
   return (
     <section className="mt-8">
-      <h3 className="mb-2 border-b border-tinta pb-1 font-display text-[18px] text-tinta">
-        {titulo}
-      </h3>
+      <h3 className="mb-2 text-base font-semibold tracking-tight text-tinta">{titulo}</h3>
       {children}
     </section>
   );
@@ -268,7 +365,7 @@ const Vacio = ({ children }: { children: ReactNode }) => (
   <p className="border-b border-linea py-3 text-sm text-tinta-suave">{children}</p>
 );
 
-function FichaAfiliado({ id }: { id: string }) {
+export function FichaAfiliado({ id }: { id: string }) {
   const { organizacion } = useSesion();
   const et = useEtiquetas();
   const ficha = useQuery({
@@ -297,8 +394,8 @@ function FichaAfiliado({ id }: { id: string }) {
   ];
   return (
     <div>
-      <header className="doble-regla pb-4">
-        <h2 className="font-display text-[36px] leading-[1.1] text-tinta">{a.nombre}</h2>
+      <header className="pb-4">
+        <h2 className="text-3xl font-semibold tracking-tight text-tinta">{a.nombre}</h2>
         <p className="folio mt-2 flex flex-wrap items-center gap-x-3 gap-y-1">
           <span>N.º {a.numero ?? '—'}</span>
           <span>DNI {enmascarar(a.dni)}</span>

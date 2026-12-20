@@ -40,10 +40,10 @@ function referencia(valor: string): string {
 }
 
 const base =
-  'esquina-cortada inline-flex h-12 items-center justify-center px-5 text-base font-semibold focus-visible:outline-offset-[-5px]';
+  'inline-flex h-12 items-center justify-center rounded-full px-6 text-base font-semibold focus-visible:outline-offset-2';
 const primario = `${base} flex-1 bg-principal text-sobre-principal outline-sobre-principal hover:bg-principal-hover disabled:bg-papel-3 disabled:text-tinta-suave`;
 const secundario =
-  'inline-flex h-12 items-center justify-center rounded-[2px] border border-tinta px-4 text-base font-medium text-tinta hover:bg-papel-2';
+  'inline-flex h-12 items-center justify-center rounded-full border border-linea bg-papel-2 px-5 text-base font-medium text-tinta hover:bg-papel-3';
 
 function Pantalla({ children }: { children: ReactNode }) {
   return (
@@ -189,7 +189,7 @@ export function Alta() {
             ) : (
               <ReglaRota className="w-full max-w-[16rem] text-tinta" />
             )}
-            <p className="folio inline-flex w-fit items-center gap-1.5 border-[1.5px] border-current px-2 py-1 rounded-[2px] text-peligro">
+            <p className="folio inline-flex w-fit items-center gap-1.5 rounded-full border border-current px-3 py-1 text-peligro">
               <AlertTriangle className="size-4" strokeWidth={1.5} aria-hidden="true" />
               {esInvalido ? t.invalidoSello : t.errorCargaSello}
             </p>
@@ -286,7 +286,7 @@ export function Alta() {
                 <p className="text-base text-tinta-suave">{t.bienvenidaTexto}</p>
               </div>
               <div>
-                <p className="folio doble-regla pb-2">{t.indiceTitulo}</p>
+                <p className="folio pb-2">{t.indiceTitulo}</p>
                 <ol className="mt-4 flex flex-col">
                   {t.indice.map((linea, i) => (
                     <li
@@ -301,7 +301,7 @@ export function Alta() {
                   ))}
                 </ol>
               </div>
-              <p className="border-l-[3px] border-acento pl-3 text-sm text-tinta">{t.garantia}</p>
+              <p className="rounded-2xl bg-papel-3 px-4 py-3 text-sm text-tinta">{t.garantia}</p>
             </Pantalla>
           ) : null}
 
@@ -365,7 +365,7 @@ export function Alta() {
                 />
                 <div aria-live="polite">
                   {errorEnvio ? (
-                    <div className="flex flex-col gap-2 border-l-[3px] border-peligro pl-3">
+                    <div className="flex flex-col gap-2 rounded-2xl bg-papel-3 px-4 py-3">
                       <p className="folio flex items-center gap-1.5 text-peligro">
                         <AlertTriangle className="size-4" strokeWidth={1.5} aria-hidden="true" />
                         {t.selloErrorEnvio}

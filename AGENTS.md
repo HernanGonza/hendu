@@ -25,7 +25,7 @@ Los documentos están en `docs/`. Donde un documento nombra a una organización 
 ```bash
 pnpm install          # dependencias
 pnpm dev              # api, worker, web y public en modo desarrollo
-pnpm db:up            # PostgreSQL 16 y Valkey en Docker (puertos 5433 y 6380)
+pnpm db:up            # PostgreSQL 16 en Docker (puerto 5433)
 pnpm db:migrate       # aplicar migraciones
 pnpm db:seed          # datos ficticios de dos organizaciones
 pnpm check            # formato y reglas (Biome) + tipos

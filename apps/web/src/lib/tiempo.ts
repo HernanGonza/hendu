@@ -7,20 +7,27 @@ export function duracionCorta(ms: number): string {
   return `${minutos} min`;
 }
 
+// Crear un Intl.DateTimeFormat es caro: se reutiliza uno por zona horaria.
+const formatos = new Map<string, Intl.DateTimeFormat>();
+function formato(clave: string, zona: string, opciones: Intl.DateTimeFormatOptions) {
+  const k = `${clave}|${zona}`;
+  let f = formatos.get(k);
+  if (!f) {
+    f = new Intl.DateTimeFormat('es-AR', { ...opciones, timeZone: zona });
+    formatos.set(k, f);
+  }
+  return f;
+}
+
 export function horaCorta(iso: string, zona: string): string {
-  return new Intl.DateTimeFormat('es-AR', {
-    hour: '2-digit',
-    minute: '2-digit',
-    timeZone: zona,
-  }).format(new Date(iso));
+  return formato('hora', zona, { hour: '2-digit', minute: '2-digit' }).format(new Date(iso));
 }
 
 export function fechaCorta(iso: string, zona: string): string {
-  return new Intl.DateTimeFormat('es-AR', {
+  return formato('fecha', zona, {
     day: '2-digit',
     month: '2-digit',
     hour: '2-digit',
     minute: '2-digit',
-    timeZone: zona,
   }).format(new Date(iso));
 }

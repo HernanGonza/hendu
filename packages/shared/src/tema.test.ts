@@ -114,10 +114,11 @@ describe.each(['claro', 'oscuro'] as const)('papel y tinta en modo %s', (modo) =
     });
   }
 
-  it('el papel toma el matiz de la marca: dos marcas distintas dan papeles distintos', () => {
+  it('las superficies son grises neutros: el papel no cambia con la marca, el acento sí', () => {
     const a = construirTema({ colorPrincipal: '#2E7D32', colorAcento: '#2E7D32' }, modo);
     const b = construirTema({ colorPrincipal: '#C2185B', colorAcento: '#C2185B' }, modo);
-    expect(a['--papel']).not.toBe(b['--papel']);
+    expect(a['--papel']).toBe(b['--papel']);
+    expect(a['--color-principal']).not.toBe(b['--color-principal']);
   });
 
   it('el modo oscuro tiene el papel más oscuro que la tinta y el claro al revés', () => {

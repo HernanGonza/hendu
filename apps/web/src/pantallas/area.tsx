@@ -7,7 +7,7 @@ import { Esqueleto, EstadoError, EstadoVacio } from '../componentes/ui/estados';
 import { Folio } from '../componentes/ui/folio';
 import { ReglaPlazo } from '../componentes/ui/regla-plazo';
 import { Sello } from '../componentes/ui/sello';
-import { avisoBreve, mostrarError } from '../lib/alertas';
+import { avisoBreve, confirmar, mostrarError } from '../lib/alertas';
 import { api } from '../lib/api';
 import { useSesion } from '../lib/sesion';
 import { conectarSocket } from '../lib/socket';
@@ -24,20 +24,18 @@ function Capitulo({ titulo, children }: { titulo: string; children: React.ReactN
   const nro = titulo.split('.')[0];
   const resto = titulo.slice(titulo.indexOf('.') + 1).trim();
   return (
-    <section className="grid grid-cols-[2.5rem_minmax(0,1fr)] gap-x-3 border-t border-linea py-4 sm:grid-cols-[3.5rem_minmax(0,1fr)]">
-      <span
-        aria-hidden
-        className="font-display text-[36px] leading-none text-principal-texto tabular-nums"
-      >
-        {nro}
-      </span>
-      <div className="min-w-0">
-        <h3 className="mb-2 text-[13px] font-semibold uppercase tracking-[0.04em] text-tinta">
-          <span className="sr-only">{nro}. </span>
-          {resto}
-        </h3>
-        {children}
-      </div>
+    <section className="py-3">
+      <h3 className="mb-2 flex items-center gap-2 text-sm font-semibold text-tinta">
+        <span
+          aria-hidden
+          className="grid size-6 place-items-center rounded-full bg-principal-suave text-xs text-principal-texto"
+        >
+          {nro}
+        </span>
+        <span className="sr-only">{nro}. </span>
+        {resto}
+      </h3>
+      {children}
     </section>
   );
 }
@@ -58,13 +56,13 @@ function Asiento({ d }: { d: DerivacionArea }) {
   const recibida = fechaCorta(d.creadoEn, organizacion.zonaHoraria);
   const respondida = d.respuesta !== null;
   return (
-    <li className="animar-asentar border-b border-tinta py-5">
+    <li className="tarjeta animar-asentar mb-4 p-5">
       <article aria-labelledby={idNota}>
         <div className="mb-1 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
           <Folio numero={folioDe(d)} hora={recibida} />
           <Sello estado={respondida ? 'respuesta_area' : 'derivada'} />
         </div>
-        <h2 id={idNota} className="font-display text-[22px] leading-tight text-tinta">
+        <h2 id={idNota} className="text-xl font-semibold tracking-tight text-tinta">
           {d.tema ?? x.sinTema}
         </h2>
         <div className="mt-3">
@@ -102,7 +100,7 @@ function Asiento({ d }: { d: DerivacionArea }) {
                 />
               </Capitulo>
               <Capitulo titulo={x.pasoRevision}>
-                <div className="max-w-[68ch] border border-tinta p-3">
+                <div className="max-w-[68ch] rounded-2xl bg-papel-3 p-4">
                   <div className="mb-2 flex flex-wrap items-center justify-between gap-2 border-b border-linea pb-2">
                     <span className="folio">{x.resumenDe}</span>
                     <Folio numero={folioDe(d)} />
@@ -122,7 +120,13 @@ function Asiento({ d }: { d: DerivacionArea }) {
                   className="mt-3 max-md:h-11 max-md:w-full"
                   disabled={texto.trim() === ''}
                   cargando={responder.isPending}
-                  onClick={() => responder.mutate()}
+                  onClick={() =>
+                    void confirmar({
+                      titulo: '¿Enviar tu respuesta a la operadora?',
+                      texto: 'La operadora la va a ver enseguida.',
+                      confirmar: 'Enviar',
+                    }).then((ok) => ok && responder.mutate())
+                  }
                 >
                   {x.enviar}
                 </Boton>
@@ -153,7 +157,7 @@ export function PanelArea() {
   const items = lista.data ?? [];
   const pendientes = items.filter((d) => d.respuesta === null).length;
   return (
-    <div className="flex h-full flex-col px-4 pt-6 sm:px-8">
+    <div className="flex h-full flex-col px-4 pt-6 md:px-8">
       <EncabezadoPanel
         titulo={x.titulo}
         meta={lista.isPending ? undefined : x.conteo(pendientes, items.length)}

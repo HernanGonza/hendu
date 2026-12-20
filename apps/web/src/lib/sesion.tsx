@@ -1,5 +1,6 @@
 import { type QueryClient, useQuery } from '@tanstack/react-query';
 import { createContext, useContext, useEffect } from 'react';
+import { confirmar } from './alertas';
 import { api, ErrorDeApi } from './api';
 import { aplicarMarca, type MarcaOrganizacion } from './tema';
 
@@ -45,6 +46,11 @@ export function SesionProvider({
 }
 
 export async function cerrarSesion(cliente: QueryClient) {
+  const ok = await confirmar({
+    titulo: '¿Cerrar la sesión?',
+    confirmar: 'Cerrar sesión',
+  });
+  if (!ok) return;
   await api('/sesion/salir', { metodo: 'POST', cuerpo: {} });
   cliente.clear();
   window.location.assign('/ingreso');

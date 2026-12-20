@@ -116,7 +116,7 @@ export function MenuExportar({
         {etiqueta}
       </Boton>
       {abierto ? (
-        <ul className="absolute right-0 z-20 mt-1 min-w-44 border border-tinta bg-papel py-1 shadow-canto">
+        <ul className="absolute right-0 z-20 mt-1 min-w-44 border border-linea bg-papel py-1 shadow-canto">
           {items.map(([nombre, fn]) => (
             <li key={nombre}>
               <button

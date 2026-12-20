@@ -4,7 +4,7 @@ import { cn } from '../../lib/clases';
 const TONOS = [
   'text-principal-texto border-principal-texto bg-principal-suave',
   'text-acento-texto border-acento-texto bg-acento-suave',
-  'text-tinta border-tinta bg-papel-3',
+  'text-tinta border-linea bg-papel-3',
   'text-tinta-suave border-tinta-suave bg-papel-2',
 ] as const;
 

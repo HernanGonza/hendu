@@ -1,3 +1,4 @@
+import { join } from 'node:path';
 import { crearLogger } from '@plataforma/shared';
 import express from 'express';
 import type { Contexto } from './contexto';
@@ -6,6 +7,7 @@ import { rutasDeAvisos } from './rutas/avisos';
 import { rutasDeBandeja } from './rutas/bandeja';
 import { rutasDeConfiguracion } from './rutas/configuracion';
 import { rutasDeDerivacion } from './rutas/derivacion';
+import { rutasDeGraficos } from './rutas/graficos';
 import { rutasDeIndicadores } from './rutas/indicadores';
 import { rutasDeReportes } from './rutas/reportes';
 import { rutasDeSesion, rutasDeSesionDeDesarrollo } from './rutas/sesion';
@@ -35,9 +37,26 @@ export function crearApp(ctx?: Contexto) {
     api.use(rutasDeAvisos(ctx));
     api.use(rutasDeIndicadores(ctx));
     api.use(rutasDeReportes(ctx));
+    api.use(rutasDeGraficos(ctx));
     // Va al final: exige sesión y rol de atención para todo lo que no respondieron las rutas de arriba.
     api.use(rutasDeBandeja(ctx));
     app.use('/api', api);
+  }
+
+  // Un solo contenedor: la misma API sirve el panel (`/`) y la página pública (`/v/:token`).
+  if (ctx?.entorno.DIR_WEB && ctx.entorno.DIR_PUBLICA) {
+    const web = ctx.entorno.DIR_WEB;
+    const publica = ctx.entorno.DIR_PUBLICA;
+    const larga = { maxAge: '1y', immutable: true, index: false } as const;
+    app.use('/assets', express.static(join(web, 'assets'), larga));
+    app.use('/alta-assets', express.static(join(publica, 'alta-assets'), larga));
+    app.use(express.static(web, { index: false }));
+    app.get('/v/{*token}', (_pedido, respuesta) => {
+      respuesta.sendFile(join(publica, 'index.html'));
+    });
+    app.get(/^\/(?!api\/|socket\.io\/).*/, (_pedido, respuesta) => {
+      respuesta.sendFile(join(web, 'index.html'));
+    });
   }
 
   // Los errores nunca devuelven detalles internos ni datos personales.

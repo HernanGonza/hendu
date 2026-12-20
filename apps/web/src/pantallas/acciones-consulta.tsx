@@ -95,7 +95,11 @@ export function DialogoDerivar({
         className="flex flex-col gap-4"
         onSubmit={(e) => {
           e.preventDefault();
-          derivar.mutate();
+          void confirmar({
+            titulo: '¿Derivar la consulta al área?',
+            texto: 'El área recibe la consulta y la operadora queda a la espera.',
+            confirmar: t.atencion.derivar,
+          }).then((ok) => ok && derivar.mutate());
         }}
       >
         <Capitulo numero={1} titulo={d.paso1}>
@@ -118,7 +122,7 @@ export function DialogoDerivar({
           </Campo>
         </Capitulo>
         <Capitulo numero={3} titulo={d.paso3}>
-          <div className="border border-tinta px-3 py-2.5">
+          <div className="border border-linea px-3 py-2.5">
             <p className="sr-only">{d.asiento}</p>
             <div className="mb-2 flex flex-wrap items-center justify-between gap-2 border-b border-linea pb-2">
               <Folio
@@ -190,7 +194,7 @@ export function PanelRevision({ consulta }: { consulta: Consulta }) {
   });
   return (
     <section
-      className="shrink-0 border-t border-tinta bg-papel-2 px-4 py-3 md:px-6"
+      className="shrink-0 border-t border-linea bg-papel-2 px-4 py-3 md:px-6"
       aria-label={r.region}
     >
       <div className="mb-2 flex flex-wrap items-center gap-x-3 gap-y-1">
@@ -210,7 +214,12 @@ export function PanelRevision({ consulta }: { consulta: Consulta }) {
           variante="secundario"
           className="max-md:h-11"
           disabled={texto.trim() === '' || revisar.isPending}
-          onClick={() => revisar.mutate(false)}
+          onClick={() =>
+            void confirmar({
+              titulo: '¿Enviar el mensaje al afiliado y esperar su respuesta?',
+              confirmar: r.enviarYEsperar,
+            }).then((ok) => ok && revisar.mutate(false))
+          }
         >
           <Send className="size-4" strokeWidth={1.5} aria-hidden />
           {r.enviarYEsperar}
@@ -218,7 +227,12 @@ export function PanelRevision({ consulta }: { consulta: Consulta }) {
         <Boton
           className="max-md:h-11"
           disabled={texto.trim() === '' || revisar.isPending}
-          onClick={() => revisar.mutate(true)}
+          onClick={() =>
+            void confirmar({
+              titulo: '¿Enviar el mensaje y resolver la consulta?',
+              confirmar: r.enviarYResolver,
+            }).then((ok) => ok && revisar.mutate(true))
+          }
         >
           <CheckCircle2 className="size-4" strokeWidth={1.5} aria-hidden />
           {r.enviarYResolver}

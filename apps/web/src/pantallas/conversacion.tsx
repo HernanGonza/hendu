@@ -1,11 +1,11 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { ArrowLeft, CheckCircle2, PanelRight, Send } from 'lucide-react';
+import { ArrowLeft, CheckCircle2, Columns2, PanelRight, PanelRightClose, Send } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { ContadorVentana } from '../componentes/contador-ventana';
 import { Boton } from '../componentes/ui/boton';
 import { Folio } from '../componentes/ui/folio';
 import { Sello } from '../componentes/ui/sello';
-import { avisoBreve, mostrarError } from '../lib/alertas';
+import { avisoBreve, confirmar, mostrarError } from '../lib/alertas';
 import { api } from '../lib/api';
 import { cn } from '../lib/clases';
 import { useSesion } from '../lib/sesion';
@@ -33,11 +33,14 @@ export function Conversacion({
   item,
   alVolver,
   alVerFicha,
+  fichaAlLado,
 }: {
   detalle: DetalleConversacion;
   item?: ItemBandeja;
   alVolver?: () => void;
   alVerFicha?: () => void;
+  /** Si se pasa, aparece el botón para fijar la ficha al lado de la consulta. */
+  fichaAlLado?: { activo: boolean; alternar: () => void };
 }) {
   const { organizacion, usuario } = useSesion();
   const zona = organizacion.zonaHoraria;
@@ -100,6 +103,12 @@ export function Conversacion({
   const referencia = activa ?? detalle.consultas[detalle.consultas.length - 1];
 
   async function enlace() {
+    const ok = await confirmar({
+      titulo: '¿Enviar el enlace de validación?',
+      texto: 'Se le manda por el chat para que valide su identidad en la web.',
+      confirmar: 'Enviar enlace',
+    });
+    if (!ok) return;
     try {
       await api(`/conversaciones/${detalle.conversacion.id}/enlace-validacion`, { cuerpo: {} });
       await refrescar();
@@ -110,6 +119,12 @@ export function Conversacion({
   }
   async function tomar() {
     if (!activa) return;
+    const ok = await confirmar({
+      titulo: '¿Tomar esta consulta?',
+      texto: 'Pasa a estar a tu cargo.',
+      confirmar: t.atencion.tomar,
+    });
+    if (!ok) return;
     try {
       await api(`/consultas/${activa.id}/tomar`, { cuerpo: {} });
       await refrescar();
@@ -205,14 +220,34 @@ export function Conversacion({
                 {detalle.contacto.validado ? t.atencion.validada : t.atencion.sinValidar}
               </span>
             </div>
-            <h1 className="truncate font-display text-[22px] leading-tight text-tinta">{nombre}</h1>
+            <h1 className="truncate font-display text-2xl font-semibold tracking-tight text-tinta">
+              {nombre}
+            </h1>
           </div>
           <div className="flex flex-wrap items-center gap-2">
             {item ? <Sello estado={item.consulta.estado} /> : null}
-            {alVerFicha ? (
+            {alVerFicha && !fichaAlLado?.activo ? (
               <Boton variante="fantasma" tamano="sm" className={TACTIL} onClick={alVerFicha}>
                 <PanelRight className="size-4" strokeWidth={1.5} aria-hidden />
                 {t.atencion.verFicha}
+              </Boton>
+            ) : null}
+            {fichaAlLado ? (
+              <Boton
+                variante="fantasma"
+                tamano="sm"
+                className={TACTIL}
+                aria-pressed={fichaAlLado.activo}
+                title={fichaAlLado.activo ? t.atencion.fichaDesfijar : t.atencion.fichaFijar}
+                aria-label={fichaAlLado.activo ? t.atencion.fichaDesfijar : t.atencion.fichaFijar}
+                onClick={fichaAlLado.alternar}
+              >
+                {fichaAlLado.activo ? (
+                  <PanelRightClose className="size-4" strokeWidth={1.5} aria-hidden />
+                ) : (
+                  <Columns2 className="size-4" strokeWidth={1.5} aria-hidden />
+                )}
+                {fichaAlLado.activo ? t.atencion.fichaDesfijarCorto : t.atencion.fichaFijarCorto}
               </Boton>
             ) : null}
             {!detalle.contacto.validado ? (
@@ -272,7 +307,7 @@ export function Conversacion({
           const anim = iniciales.current.has(e.clave) ? '' : 'animar-asentar';
           if (e.tipo === 'nota') {
             return (
-              <div key={e.clave} className={cn('rayado border border-linea px-3.5 py-2.5', anim)}>
+              <div key={e.clave} className={cn('rayado rounded-2xl px-4 py-3', anim)}>
                 <p className="folio mb-1 flex flex-wrap gap-x-2">
                   <span>{t.atencion.notaRotulo}</span>
                   <span>
@@ -285,7 +320,7 @@ export function Conversacion({
           }
           if (e.tipo === 'area') {
             return (
-              <div key={e.clave} className={cn('border-y border-tinta py-2.5', anim)}>
+              <div key={e.clave} className={cn('py-2.5 text-center', anim)}>
                 <div className="mb-1.5 flex flex-wrap items-center gap-x-3 gap-y-1">
                   <Sello chico tono="info">
                     {t.estados.respuesta_area}
@@ -307,8 +342,10 @@ export function Conversacion({
             >
               <div
                 className={cn(
-                  'max-w-[88%] rounded-[2px] px-3.5 py-2 text-sm md:max-w-[70%]',
-                  saliente ? 'bg-papel-3' : 'border border-linea',
+                  'max-w-[88%] px-4 py-2.5 text-sm md:max-w-[70%]',
+                  saliente
+                    ? 'rounded-3xl rounded-br-lg bg-principal text-sobre-principal'
+                    : 'rounded-3xl rounded-bl-lg bg-papel-3',
                 )}
               >
                 {e.datos.origen === 'sistema' ? (
@@ -329,10 +366,10 @@ export function Conversacion({
       {activa ? (
         <DialogoDerivar consulta={activa} abierto={derivando} alCambiar={setDerivando} />
       ) : null}
-      <footer className="shrink-0 border-t border-tinta bg-papel px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] md:px-6">
+      <footer className="shrink-0 bg-papel-2 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] md:px-6">
         <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
           <fieldset
-            className="flex items-center border border-linea"
+            className="flex items-center rounded-full bg-papel-3 px-1"
             aria-label={t.atencion.tipoMensaje}
           >
             {[false, true].map((nota) => (
@@ -365,14 +402,14 @@ export function Conversacion({
           </div>
         </div>
         {bloqueado ? (
-          <p className="mb-2 border border-aviso px-3 py-2 text-[13px] text-aviso">
+          <p className="mb-2 rounded-2xl bg-aviso-suave px-4 py-2.5 text-[13px] text-aviso">
             {!puedeEscribir ? t.bandeja.sinVentana : t.atencion.bloqueada}
           </p>
         ) : null}
         <div className="relative">
           {sugerencias.length > 0 ? (
             <ul
-              className="absolute bottom-full mb-2 w-full border border-tinta bg-papel shadow-canto"
+              className="absolute bottom-full mb-2 w-full rounded-2xl border border-linea bg-papel-2 shadow-[0_16px_40px_-20px_oklch(0.25_0.03_260/0.4)]"
               aria-label={t.atencion.rapidasTitulo}
             >
               {sugerencias.map((r) => (
@@ -392,7 +429,7 @@ export function Conversacion({
               ))}
             </ul>
           ) : texto.startsWith('/') ? (
-            <p className="absolute bottom-full mb-2 w-full border border-tinta bg-papel p-2 text-[13px] text-tinta-suave shadow-canto">
+            <p className="absolute bottom-full mb-2 w-full rounded-2xl border border-linea bg-papel-2 p-3 text-[13px] text-tinta-suave shadow-canto">
               {t.bandeja.sinRapidas}
             </p>
           ) : null}
@@ -410,7 +447,7 @@ export function Conversacion({
             placeholder={modoNota ? t.bandeja.nota : t.bandeja.escribir}
             aria-label={modoNota ? t.bandeja.nota : t.bandeja.escribir}
             className={cn(
-              'w-full resize-none rounded-[2px] border border-linea border-b-tinta-suave bg-papel p-3 text-sm text-tinta placeholder:text-tinta-suave hover:border-b-tinta focus-visible:border-b-principal-texto disabled:bg-papel-2',
+              'w-full resize-none rounded-2xl border border-transparent bg-papel-3 p-3.5 text-sm text-tinta placeholder:text-tinta-suave focus-visible:border-principal focus-visible:bg-papel-2 disabled:opacity-60',
               modoNota && 'rayado',
             )}
           />

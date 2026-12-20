@@ -21,6 +21,7 @@ test('flujo 3: derivación → respuesta del área → revisión → envío → 
   await page.getByLabel('Nombre del perfil').fill(perfil);
   await page.getByRole('textbox', { name: /^Mensaje/ }).fill('Me despidieron sin aviso');
   await page.getByRole('button', { name: 'Enviar mensaje simulado' }).click();
+  await page.locator('.swal2-confirm').click();
   await expect(page.getByText('Mensaje simulado enviado')).toBeVisible();
 
   // La operadora deriva a Asesoría Legal con una nota.
@@ -31,6 +32,7 @@ test('flujo 3: derivación → respuesta del área → revisión → envío → 
   await page.getByRole('combobox', { name: /^Área/ }).selectOption({ label: 'Asesoría Legal' });
   await page.getByLabel(/Nota para el área/).fill(nota);
   await page.getByRole('dialog').getByRole('button', { name: 'Derivar' }).click();
+  await page.locator('.swal2-confirm').click();
   await expect(page.getByText('Consulta derivada')).toBeVisible();
 
   // El área ve solo su derivación y responde.
@@ -39,6 +41,7 @@ test('flujo 3: derivación → respuesta del área → revisión → envío → 
   await expect(tarjeta).toBeVisible();
   await tarjeta.getByLabel(/^Respuesta sobre/).fill('Corresponde indemnización completa');
   await tarjeta.getByRole('button', { name: 'Enviar respuesta' }).click();
+  await page.locator('.swal2-confirm').click();
   await expect(page.getByText('Respuesta enviada a la operadora')).toBeVisible();
 
   // La operadora revisa, envía y resuelve.
@@ -49,6 +52,7 @@ test('flujo 3: derivación → respuesta del área → revisión → envío → 
   await expect(revision).toBeVisible();
   await revision.getByLabel('Texto a enviar').fill('Te corresponde la indemnización completa.');
   await revision.getByRole('button', { name: 'Enviar y resolver' }).click();
+  await page.locator('.swal2-confirm').click();
   await expect(page.getByText('Respuesta enviada').first()).toBeVisible();
   await expect(
     page.getByRole('log').getByText('Te corresponde la indemnización completa.'),

@@ -8,7 +8,6 @@ export const entornoSchema = z.object({
   BASE_DOMAIN: z.string().trim().min(1).default('localhost'),
   API_PORT: z.coerce.number().int().min(0).max(65535).default(3000),
   DATABASE_URL: z.string().url().optional(),
-  VALKEY_URL: z.string().url().optional(),
   SMTP_HOST: z.string().min(1).default('localhost'),
   SMTP_PORT: z.coerce.number().int().min(1).max(65535).default(1025),
   APP_DATABASE_URL: z.string().url().optional(),
@@ -19,6 +18,10 @@ export const entornoSchema = z.object({
   DEV_ORG_SLUGS: z.string().default(''),
   WEB_URL: z.string().url().default('http://localhost:5173'),
   PUBLIC_URL: z.string().url().default('http://localhost:5174'),
+  // Opcionales: si están, la API sirve el panel y la página pública ya compilados (un solo contenedor).
+  DIR_WEB: z.string().min(1).optional(),
+  DIR_PUBLICA: z.string().min(1).optional(),
+  PLATAFORMA_DATABASE_URL: z.string().url().optional(),
 });
 
 export type Entorno = z.infer<typeof entornoSchema>;

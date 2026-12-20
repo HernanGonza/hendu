@@ -41,7 +41,7 @@ function Muestra({ modo, marca, titulo }: { modo: ModoTema; marca: Marca; titulo
   const ahora = Date.now();
   return (
     <div data-tema={modo} style={tema as CSSProperties} className="flex-1 bg-papel text-tinta">
-      <h2 className="border-b border-tinta bg-papel-2 px-5 py-3 font-display text-[22px] leading-tight">
+      <h2 className="border-b border-linea bg-papel-2 px-5 py-3 font-display text-[22px] leading-tight">
         {titulo}
       </h2>
       <div className="space-y-5 px-5 pb-5">
@@ -152,7 +152,7 @@ function Muestra({ modo, marca, titulo }: { modo: ModoTema; marca: Marca; titulo
 
 function Organizacion({ titulo, marca, modo }: { titulo: string; marca: Marca; modo: ModoTema }) {
   return (
-    <section className="flex min-w-0 flex-col border border-tinta">
+    <section className="flex min-w-0 flex-col border border-linea">
       <Muestra modo={modo} marca={marca} titulo={titulo} />
     </section>
   );

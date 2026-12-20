@@ -24,8 +24,8 @@ export function Campo({
         id={id}
         aria-describedby={describe}
         aria-invalid={error ? true : undefined}
-        className={`mt-1 h-12 w-full rounded-none border-0 border-b bg-transparent px-0 text-base text-tinta placeholder:text-tinta-suave focus:border-b-2 focus-visible:outline-offset-4 ${
-          error ? 'border-b-2 border-peligro' : 'border-tinta'
+        className={`pozo mt-1.5 h-12 w-full px-4 text-base text-tinta placeholder:text-tinta-suave focus-visible:outline-none ${
+          error ? 'border-peligro' : ''
         }`}
         {...resto}
       />
@@ -68,13 +68,13 @@ export function Permiso({
     <div className="border-t border-linea py-4 first:border-t-0">
       <p className="folio mb-2">{marca}</p>
       {texto ? (
-        <p className="mb-3 border-l-[3px] border-linea pl-3 text-sm text-tinta-suave">{texto}</p>
+        <p className="mb-3 rounded-2xl bg-papel-3 px-4 py-3 text-sm text-tinta-suave">{texto}</p>
       ) : null}
       <label className="flex min-h-12 cursor-pointer items-start gap-3 py-1.5 text-base">
         <span className="relative mt-0.5 size-6 shrink-0">
           <input
             type="checkbox"
-            className="peer size-6 cursor-pointer appearance-none rounded-[2px] border-[1.5px] border-tinta bg-papel checked:border-principal checked:bg-principal"
+            className="peer size-6 cursor-pointer appearance-none rounded-lg border-[1.5px] border-linea bg-papel-2 checked:border-principal checked:bg-principal"
             checked={checked}
             onChange={(e) => onChange(e.target.checked)}
           />

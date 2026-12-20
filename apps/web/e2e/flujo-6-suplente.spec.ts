@@ -18,6 +18,7 @@ test('flujo 6: la suplente toma una consulta de la titular y responde', async ({
   await page.getByLabel('Identificador del contacto').fill(contacto);
   await page.getByLabel('Nombre del perfil').fill(perfil);
   await page.getByRole('button', { name: 'Enviar mensaje simulado' }).click();
+  await page.locator('.swal2-confirm').click();
   await expect(page.getByText('Mensaje simulado enviado')).toBeVisible();
 
   // La titular responde y queda a su cargo.
@@ -27,6 +28,7 @@ test('flujo 6: la suplente toma una consulta de la titular y responde', async ({
   await page.getByLabel('Escribí tu respuesta…').fill('Hola, soy la titular');
   await page.getByRole('button', { name: 'Enviar', exact: true }).click();
   await expect(page.getByRole('log').getByText('Hola, soy la titular')).toBeVisible();
+  await page.getByRole('button', { name: 'Ficha', exact: true }).click();
   await expect(page.getByText('A cargo: Operadora Titular')).toBeVisible();
 
   // La suplente la toma.
@@ -34,7 +36,10 @@ test('flujo 6: la suplente toma una consulta de la titular y responde', async ({
   await page.getByPlaceholder('Buscar por nombre o mensaje').fill(perfil);
   await page.getByRole('button', { name: new RegExp(perfil) }).click();
   await page.getByRole('button', { name: 'Tomar consulta' }).click();
+  await page.locator('.swal2-confirm').click();
+  await page.getByRole('button', { name: 'Ficha', exact: true }).click();
   await expect(page.getByText('A cargo: Operadora Suplente')).toBeVisible();
+  await page.keyboard.press('Escape');
   await expect(page.getByRole('button', { name: 'Tomar consulta' })).toHaveCount(0);
   await page.getByLabel('Escribí tu respuesta…').fill('Hola, ahora te atiendo yo');
   await page.getByRole('button', { name: 'Enviar', exact: true }).click();

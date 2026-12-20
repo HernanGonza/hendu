@@ -15,6 +15,7 @@ test('flujo 1: mensaje simulado → bandeja → respuesta de la operadora', asyn
   await page.getByLabel('Nombre del perfil').fill(perfil);
   await page.getByRole('textbox', { name: /^Mensaje/ }).fill('Hola, tengo una consulta');
   await page.getByRole('button', { name: 'Enviar mensaje simulado' }).click();
+  await page.locator('.swal2-confirm').click();
   await expect(page.getByText('Mensaje simulado enviado')).toBeVisible();
 
   // 2. La operadora entra y lo ve en la bandeja.

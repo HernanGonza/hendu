@@ -1,12 +1,14 @@
-import { Link } from '@tanstack/react-router';
 import { Check, X } from 'lucide-react';
 import type { ReactNode } from 'react';
+import { useState } from 'react';
+import { Hoja } from '../componentes/ui/dialogo';
 import { Folio } from '../componentes/ui/folio';
 import { Sello } from '../componentes/ui/sello';
 import { cn } from '../lib/clases';
 import { useSesion } from '../lib/sesion';
 import { fechaCorta, horaCorta } from '../lib/tiempo';
 import { t } from '../textos/es-ar';
+import { FichaAfiliado } from './afiliados';
 import { folioDe, PlazoLinea, useAhora } from './atencion-piezas';
 import type { DetalleConversacion } from './tipos';
 
@@ -57,9 +59,12 @@ const Permiso = ({ ok, texto }: { ok: boolean; texto: string }) => (
 export function PanelContexto({
   detalle,
   sinEncabezado = false,
+  alCerrarCompleta,
 }: {
   detalle: DetalleConversacion;
   sinEncabezado?: boolean;
+  /** Se llama al cerrar la ficha completa (para volver directo a la consulta). */
+  alCerrarCompleta?: () => void;
 }) {
   const { organizacion } = useSesion();
   const ahora = useAhora();
@@ -69,6 +74,7 @@ export function PanelContexto({
     return texto.charAt(0).toUpperCase() + texto.slice(1);
   };
   const a = detalle.afiliado;
+  const [completa, setCompleta] = useState(false);
   return (
     <div className="min-h-full">
       {sinEncabezado ? null : (
@@ -93,13 +99,24 @@ export function PanelContexto({
               <Fila etiqueta={etiqueta('delegacion', 'Delegación')} valor={a.zona} />
               <Fila etiqueta={c.estado} valor={a.estado} />
             </dl>
-            <Link
-              to="/afiliados/$id"
-              params={{ id: a.id }}
+            <button
+              type="button"
+              onClick={() => setCompleta(true)}
               className="mt-3 inline-flex min-h-8 items-center text-[13px] font-medium text-principal-texto underline underline-offset-4 max-md:min-h-11"
             >
               {c.verFicha}
-            </Link>
+            </button>
+            <Hoja
+              abierto={completa}
+              alCambiar={(abierta) => {
+                setCompleta(abierta);
+                if (!abierta) alCerrarCompleta?.();
+              }}
+              titulo={t.atencion.fichaTitulo}
+              ancho="860px"
+            >
+              <FichaAfiliado id={a.id} />
+            </Hoja>
           </>
         ) : (
           <p className="text-[13px] text-tinta-suave">{c.sinValidar}</p>
@@ -114,7 +131,7 @@ export function PanelContexto({
       </Seccion>
 
       <Seccion titulo={c.consultas}>
-        <ul className="border-t border-tinta">
+        <ul className="border-t border-linea">
           {[...detalle.consultas].reverse().map((q) => {
             const abierta = q.estado !== 'cerrada' && q.estado !== 'resuelta';
             return (

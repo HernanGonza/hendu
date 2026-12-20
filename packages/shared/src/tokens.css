@@ -6,9 +6,9 @@
      (con contraste verificado por pruebas); acá solo hay valores neutros de arranque.
    - Estructura: filetes de 1px, reglas dobles, radios 0–2px, un solo "canto de papel" como sombra. */
 @theme {
-  --font-sans: "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
-  --font-display: "Fraunces Variable", "Iowan Old Style", Georgia, serif;
-  --font-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  --font-sans: "Geist Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Geist Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "Geist Variable", ui-sans-serif, system-ui, sans-serif;
 
   /* Marca (se reemplazan al ingresar) */
   --color-principal: #334155;
@@ -39,7 +39,7 @@
   --color-panel: var(--papel);
 
   /* Escala heredada de las primeras pantallas, ahora tintada por la marca y con modo oscuro */
-  --color-white: var(--papel);
+  --color-white: #ffffff;
   --color-gris-50: var(--papel);
   --color-gris-100: var(--papel-2);
   --color-gris-200: var(--papel-3);
@@ -66,13 +66,25 @@
   --color-sim-burbuja: #d9fdd3;
   --color-sim-texto: #111b21;
 
-  --radius-control: 2px;
+  --radius-control: 12px;
+  --radius-tarjeta: 20px;
   --shadow-canto: 0 2px 0 var(--linea);
+  /* Materiales de "tecla": relieve claro arriba, canto oscuro abajo */
+  --tecla-top: color-mix(in oklab, var(--papel) 70%, white);
+  --tecla-bot: var(--papel-3);
+  --tecla-hi: oklch(1 0 0 / 0.9);
+  --tecla-lo: oklch(0.2 0.02 200 / 0.14);
+  --tecla-sombra: 0 1px 1px oklch(0.2 0.02 200 / 0.14), 0 8px 14px -8px oklch(0.2 0.02 200 / 0.22);
 }
 
 /* Modo oscuro: tinta sobre papel invertido. Los estados se reajustan para seguir cumpliendo AA. */
 :root[data-tema="oscuro"] {
   color-scheme: dark;
+  --tecla-top: color-mix(in oklab, var(--papel-3) 88%, white);
+  --tecla-bot: var(--papel-2);
+  --tecla-hi: oklch(1 0 0 / 0.07);
+  --tecla-lo: oklch(0 0 0 / 0.5);
+  --tecla-sombra: 0 1px 1px oklch(0 0 0 / 0.55), 0 8px 16px -8px oklch(0 0 0 / 0.7);
   --color-ok: #86efac;
   --color-ok-suave: #14301e;
   --color-aviso: #fcd34d;
@@ -103,9 +115,8 @@
   h2,
   h3 {
     font-family: var(--font-display);
-    font-weight: 560;
+    font-weight: 600;
     letter-spacing: -0.01em;
-    font-variation-settings: "SOFT" 0;
   }
   ::selection {
     background: var(--color-principal);
@@ -136,52 +147,99 @@
 }
 
 @layer components {
-  /* Folio: dato en mono, mayúsculas chicas */
+  /* Folio: dato en mono */
   .folio {
     font-family: var(--font-mono);
-    font-size: 11px;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
+    font-size: 12px;
     color: var(--tinta-suave);
     font-variant-numeric: tabular-nums;
   }
-  /* Doble regla bajo el encabezado de cada panel */
   .doble-regla {
-    border-bottom: 1px solid var(--tinta);
-    box-shadow:
-      0 3px 0 -2px var(--papel),
-      0 4px 0 -2px var(--linea);
-    position: relative;
+    border: 0;
   }
-  .doble-regla::after {
-    content: "";
-    position: absolute;
-    left: 0;
-    right: 0;
-    bottom: -4px;
-    height: 1px;
-    background: var(--tinta);
-    transform-origin: left;
-    animation: dibujar 220ms cubic-bezier(0.2, 0, 0, 1) both;
+  /* Ítem activo del menú: lo dibuja un indicador animado (ver lateral.tsx); acá solo el color */
+  .riel-item.active {
+    color: var(--tinta);
+  }
+  .riel-item.active > svg {
+    color: var(--color-principal-texto);
   }
   .filete {
     border-color: var(--linea);
   }
-  /* Esquina cortada a 45° (sellos y botón principal) */
   .esquina-cortada {
-    clip-path: polygon(0 0, calc(100% - 6px) 0, 100% 6px, 100% 100%, 0 100%);
+    border-radius: var(--radius-control);
   }
-  /* Grano de papel: solo en superficies de marca y fondo, apagado con prefers-contrast */
+  /* Botón secundario: relleno suave, sin borde */
+  .tecla {
+    background: var(--papel-3);
+    border: 1px solid var(--linea);
+    color: var(--tinta);
+    transition:
+      background-color 160ms,
+      transform 160ms;
+  }
+  .tecla:hover {
+    background: color-mix(in oklab, var(--papel-3) 82%, var(--tinta));
+  }
+  .tecla:active,
+  .tecla[aria-pressed="true"] {
+    background: var(--papel-2);
+    box-shadow: 0 1px 3px oklch(0.25 0.03 260 / 0.14);
+  }
+  /* Botón de marca: color pleno con sombra del mismo color */
+  .tecla-marca {
+    background: var(--color-principal);
+    color: var(--color-sobre-principal);
+    box-shadow: 0 6px 16px -6px color-mix(in oklab, var(--color-principal) 70%, transparent);
+    transition:
+      filter 160ms,
+      transform 160ms,
+      box-shadow 160ms;
+  }
+  .tecla-marca:hover {
+    filter: brightness(1.07);
+    transform: translateY(-1px);
+  }
+  .tecla-marca:active {
+    filter: brightness(0.95);
+    transform: none;
+  }
+  .tecla-marca:disabled {
+    background: var(--papel-3);
+    color: var(--tinta-suave);
+    box-shadow: none;
+    filter: none;
+    transform: none;
+    opacity: 1;
+  }
+  /* Campo: relleno suave con borde de la marca; el foco lo vuelve pleno */
+  .pozo {
+    background: var(--papel-3);
+    border: 1px solid var(--linea);
+    border-radius: var(--radius-control);
+    transition:
+      border-color 160ms,
+      background-color 160ms;
+  }
+  .pozo:focus-visible,
+  .pozo:focus-within {
+    background: var(--papel-2);
+    border-color: var(--color-principal);
+    outline: none;
+  }
+  /* Tarjeta: superficie blanca con borde tenue y sombra suave */
+  .tarjeta {
+    background: var(--papel-2);
+    border: 1px solid var(--linea);
+    border-radius: var(--radius-tarjeta);
+    box-shadow:
+      0 1px 2px oklch(0.25 0.03 260 / 0.04),
+      0 8px 24px -14px oklch(0.25 0.03 260 / 0.14);
+  }
   .grano {
-    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='120'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .5 0'/></filter><rect width='100%' height='100%' filter='url(%23n)' opacity='.55'/></svg>");
-    background-blend-mode: soft-light;
+    background-image: none;
   }
-  @media (prefers-contrast: more), (prefers-reduced-transparency: reduce) {
-    .grano {
-      background-image: none;
-    }
-  }
-  /* Nota interna: fondo rayado fino (patrón, no color) */
   .rayado {
     background-image: repeating-linear-gradient(
       -45deg,
@@ -192,11 +250,9 @@
   .kbd {
     font-family: var(--font-mono);
     font-size: 11px;
-    border: 1px solid var(--linea);
-    border-bottom-width: 2px;
-    padding: 0 5px;
-    border-radius: 2px;
-    background: var(--papel-2);
+    border-radius: 6px;
+    padding: 1px 6px;
+    background: var(--papel-3);
   }
 }
 

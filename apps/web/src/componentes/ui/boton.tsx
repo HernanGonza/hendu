@@ -6,22 +6,21 @@ import { cn } from '../../lib/clases';
 
 // Principal y acento llevan esquina cortada; con foco se quita el recorte para que el
 // contorno de 2px se vea entero.
-const CORTADA = 'esquina-cortada focus-visible:[clip-path:none]';
+const CORTADA = '';
 
 const variantes = cva(
-  'inline-flex shrink-0 select-none items-center justify-center gap-2 rounded-control font-medium tracking-[-0.005em] whitespace-nowrap transition-[background-color,color,transform] duration-100 active:translate-y-px disabled:cursor-not-allowed disabled:opacity-45 disabled:active:translate-y-0 aria-busy:cursor-progress',
+  'inline-flex shrink-0 select-none items-center justify-center gap-2 rounded-control font-medium tracking-[-0.005em] whitespace-nowrap transition-[background-color,color,transform] duration-100 disabled:cursor-not-allowed disabled:opacity-75 disabled:active:translate-y-0 aria-busy:cursor-progress',
   {
     variants: {
       variante: {
-        principal: `${CORTADA} bg-principal text-sobre-principal hover:bg-principal-hover`,
-        acento: `${CORTADA} bg-acento text-sobre-acento hover:opacity-90`,
-        secundario:
-          'border border-tinta bg-transparent text-tinta hover:bg-papel-2 active:bg-papel-3',
+        principal: `${CORTADA} tecla-marca font-semibold`,
+        acento: `${CORTADA} tecla-marca font-semibold`,
+        secundario: 'tecla',
         fantasma: 'bg-transparent text-tinta hover:bg-papel-3',
         peligro: `${CORTADA} bg-peligro text-papel hover:opacity-90`,
       },
       tamano: {
-        sm: 'h-8 px-3 text-[13px]',
+        sm: 'h-9 px-3 text-[13px]',
         md: 'h-10 px-4 text-sm',
         lg: 'h-12 px-6 text-base',
       },

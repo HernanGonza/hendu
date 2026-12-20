@@ -206,6 +206,18 @@ async function sembrarOrganizacion(
     })),
   );
 
+  const primero = def.usuarios[0];
+  if (primero) {
+    await tx.insert(e.graficosGuardados).values({
+      orgId,
+      usuarioId: usuario(primero.clave),
+      titulo: 'Consultas por canal',
+      medida: 'porCanal',
+      tipo: 'dona',
+      orden: 1,
+    });
+  }
+
   const temas = def.temas.map((t, i) => ({ definicion: t, id: uuidv7(), orden: i }));
   await tx.insert(e.temas).values(
     temas.map(({ definicion: t, id, orden }) => ({

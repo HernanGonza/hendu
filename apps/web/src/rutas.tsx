@@ -4,6 +4,7 @@ import { Afiliados } from './pantallas/afiliados';
 import { PanelArea } from './pantallas/area';
 import { Avisos } from './pantallas/avisos';
 import { Bandeja } from './pantallas/bandeja';
+import { ComponentesDev } from './pantallas/componentes-dev';
 import { Configuracion } from './pantallas/configuracion';
 import { Indicadores } from './pantallas/indicadores';
 import { Ingreso } from './pantallas/ingreso';
@@ -19,6 +20,11 @@ const simulador = createRoute({
   path: '/dev/simulador',
   component: Simulador,
 });
+const componentesDev = createRoute({
+  getParentRoute: () => raiz,
+  path: '/dev/componentes',
+  component: ComponentesDev,
+});
 const temas = createRoute({ getParentRoute: () => raiz, path: '/dev/temas', component: Temas });
 
 const panel = createRoute({ getParentRoute: () => raiz, id: 'panel', component: Estructura });
@@ -30,10 +36,12 @@ const afiliados = createRoute({
   path: '/afiliados',
   component: Afiliados,
 });
+// Rutas hijas sin pantalla propia: la pantalla padre sigue montada al abrir o cerrar un detalle
+// (no se destruye la lista, ni el scroll, y el cajón puede animar su cierre).
 const afiliado = createRoute({
-  getParentRoute: () => panel,
-  path: '/afiliados/$id',
-  component: Afiliados,
+  getParentRoute: () => afiliados,
+  path: '$id',
+  component: () => null,
 });
 const avisos = createRoute({ getParentRoute: () => panel, path: '/avisos', component: Avisos });
 const indicadores = createRoute({
@@ -47,22 +55,21 @@ const configuracion = createRoute({
   component: Configuracion,
 });
 const conversacion = createRoute({
-  getParentRoute: () => panel,
-  path: '/bandeja/$id',
-  component: Bandeja,
+  getParentRoute: () => bandeja,
+  path: '$id',
+  component: () => null,
 });
 
 const arbol = raiz.addChildren([
   ingreso,
   simulador,
   temas,
+  componentesDev,
   panel.addChildren([
     inicio,
     area,
-    bandeja,
-    conversacion,
-    afiliados,
-    afiliado,
+    bandeja.addChildren([conversacion]),
+    afiliados.addChildren([afiliado]),
     avisos,
     indicadores,
     configuracion,

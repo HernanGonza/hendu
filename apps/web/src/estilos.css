@@ -1,10 +1,8 @@
-@import "@fontsource-variable/fraunces/opsz.css";
-@import "@fontsource/ibm-plex-sans/latin-400.css";
-@import "@fontsource/ibm-plex-sans/latin-500.css";
-@import "@fontsource/ibm-plex-sans/latin-600.css";
-@import "@fontsource/ibm-plex-mono/latin-400.css";
-@import "@fontsource/ibm-plex-mono/latin-500.css";
+@import "@fontsource-variable/geist/wght.css";
+@import "@fontsource-variable/geist-mono/wght.css";
 @import "@plataforma/shared/tokens.css";
+/* Los componentes de vendor/ usan `dark:`; se activa con nuestro data-tema="oscuro". */
+@custom-variant dark (&:where([data-tema="oscuro"], [data-tema="oscuro"] *));
 
 /* ---------- Componentes del sistema "Cuaderno de guardia" ---------- */
 
@@ -22,41 +20,23 @@
 }
 
 @layer components {
-  /* Sello: filete de 1.5px con esquina cortada, sin relleno (la esquina se dibuja aparte) */
+  /* Sello: chip de estado, texto y fondo teñidos con el color del tono (currentColor) */
   .sello {
-    position: relative;
     display: inline-flex;
     align-items: center;
     gap: 4px;
-    padding: 3px 8px 2px;
-    font-family: var(--font-mono);
-    font-size: 11px;
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-family: var(--font-sans);
+    font-size: 12px;
     font-weight: 500;
     line-height: 16px;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
     white-space: nowrap;
-    box-shadow: inset 0 0 0 1.5px currentColor;
-    clip-path: polygon(0 0, calc(100% - 6px) 0, 100% 6px, 100% 100%, 0 100%);
-  }
-  .sello::after {
-    content: "";
-    position: absolute;
-    top: 0;
-    right: 0;
-    width: 6px;
-    height: 6px;
-    background: linear-gradient(
-      to bottom left,
-      transparent calc(50% - 0.5px),
-      currentColor calc(50% - 0.5px),
-      currentColor calc(50% + 1.5px),
-      transparent calc(50% + 1.5px)
-    );
+    background: color-mix(in oklab, currentColor 13%, transparent);
   }
   .sello-sm {
-    padding: 1px 6px 0;
-    font-size: 10px;
+    padding: 1px 6px;
+    font-size: 10.5px;
     line-height: 14px;
   }
 
@@ -68,9 +48,9 @@
     width: 18px;
     height: 18px;
     margin: 0;
-    border: 1.5px solid var(--tinta);
-    border-radius: 2px;
-    background: var(--papel);
+    border: 1.5px solid color-mix(in oklab, var(--tinta) 28%, var(--papel));
+    border-radius: 6px;
+    background: var(--papel-2);
     cursor: pointer;
   }
   .casilla:checked {
@@ -105,22 +85,22 @@
 
   /* Entrada y salida de diálogos y hojas: solo opacity y transform */
   .velo[data-state="open"] {
-    animation: velo-entra 160ms ease-out both;
+    animation: velo-entra 320ms ease-out both;
   }
   .velo[data-state="closed"] {
-    animation: velo-sale 120ms ease-in both;
+    animation: velo-sale 260ms ease-in-out both;
   }
   .dialogo[data-state="open"] {
-    animation: dialogo-entra 200ms cubic-bezier(0.2, 0, 0, 1) both;
+    animation: dialogo-entra 320ms cubic-bezier(0.32, 0.72, 0, 1) both;
   }
   .dialogo[data-state="closed"] {
-    animation: dialogo-sale 120ms ease-in both;
+    animation: dialogo-sale 220ms cubic-bezier(0.4, 0, 1, 1) both;
   }
   .hoja[data-state="open"] {
-    animation: hoja-entra 220ms cubic-bezier(0.2, 0, 0, 1) both;
+    animation: hoja-entra 420ms cubic-bezier(0.32, 0.72, 0, 1) both;
   }
   .hoja[data-state="closed"] {
-    animation: hoja-sale 140ms ease-in both;
+    animation: hoja-sale 320ms cubic-bezier(0.4, 0, 1, 1) both;
   }
 
   /* Pista (tooltip) del riel */
@@ -152,25 +132,25 @@
 @keyframes dialogo-entra {
   from {
     opacity: 0;
-    transform: translateY(8px);
+    transform: translateY(14px) scale(0.97);
   }
 }
 @keyframes dialogo-sale {
   to {
     opacity: 0;
-    transform: translateY(4px);
+    transform: translateY(8px) scale(0.98);
   }
 }
 @keyframes hoja-entra {
   from {
-    opacity: 0;
-    transform: translateX(24px);
+    opacity: 0.4;
+    transform: translateX(calc(100% + 24px));
   }
 }
 @keyframes hoja-sale {
   to {
-    opacity: 0;
-    transform: translateX(16px);
+    opacity: 0.4;
+    transform: translateX(calc(100% + 24px));
   }
 }
 @keyframes girar {
@@ -183,4 +163,35 @@
   .pista {
     display: none;
   }
+}
+
+/* SweetAlert2: redondeo y tipografía de la plataforma (los colores los pasa `confirmar`) */
+.swal-plataforma {
+  border-radius: 28px;
+  font-family: var(--font-sans);
+  border: 1px solid var(--linea);
+}
+.swal-plataforma .swal2-title {
+  font-size: 1.35rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+.swal-plataforma .swal2-styled {
+  border-radius: 999px;
+  font-weight: 500;
+  padding: 0.65em 1.4em;
+}
+.swal-cancelar {
+  color: var(--tinta);
+}
+
+/* Los diálogos y cajones modales bloquean el puntero fuera de ellos; la confirmación va por encima. */
+.swal2-container {
+  pointer-events: auto;
+  z-index: 2000;
+}
+
+/* Los cajones flotan con margen: sin el relleno que vaul agrega detrás para el rebote. */
+[data-vaul-drawer]::after {
+  display: none;
 }

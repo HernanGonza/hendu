@@ -152,3 +152,19 @@ export const conocimiento = pgTable(
 );
 
 export { columnaOrgId };
+
+// Gráficos que cada persona arma en Indicadores (medida + tipo); quedan guardados por usuario.
+export const graficosGuardados = pgTable(
+  'graficos_guardados',
+  {
+    ...columnasBase(),
+    usuarioId: uuid('usuario_id')
+      .notNull()
+      .references(() => usuarios.id, { onDelete: 'cascade' }),
+    titulo: text('titulo').notNull(),
+    medida: text('medida').notNull(),
+    tipo: text('tipo').notNull(),
+    orden: integer('orden').notNull().default(0),
+  },
+  (t) => [index('graficos_guardados_org_usuario_idx').on(t.orgId, t.usuarioId, t.orden)],
+);

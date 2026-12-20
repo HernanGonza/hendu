@@ -1,5 +1,5 @@
 import './graficos.css';
-import { type ReactNode, useEffect, useId, useRef } from 'react';
+import { type ReactNode, useEffect, useId, useRef, useState } from 'react';
 import type { DatosReporte, TablaDatos } from '../../lib/exportar';
 import { useSesion } from '../../lib/sesion';
 import { t } from '../../textos/es-ar';
@@ -7,48 +7,57 @@ import { EstadoVacio } from '../ui/estados';
 import { useContextoReporte } from './contexto';
 import { accionesDeGrafico, MenuExportar } from './menu-exportar';
 
-/** Tabla con los mismos datos que el gráfico, plegada pero accesible por teclado. */
+const numero = new Intl.NumberFormat('es-AR');
+
+/** Tabla con los mismos datos que el gráfico, plegada pero accesible por teclado. Se arma al abrirla. */
 export function TablaAlternativa({ tabla }: { tabla: TablaDatos }) {
+  const [abierta, setAbierta] = useState(false);
   return (
-    <details className="group mt-3 text-[13px]">
+    <details
+      className="group mt-3 text-[13px]"
+      onToggle={(e) => setAbierta((e.currentTarget as HTMLDetailsElement).open)}
+    >
       <summary className="folio inline-flex min-h-8 cursor-pointer items-center gap-2 text-tinta-suave hover:text-tinta">
         <span aria-hidden className="inline-block transition-transform group-open:rotate-90">
           ▸
         </span>
         {t.indicadores.verTabla}
       </summary>
-      <div className="mt-1 overflow-x-auto">
-        <table className="w-full border-collapse text-left">
-          <caption className="sr-only">{tabla.titulo}</caption>
-          <thead className="sticky top-0 bg-papel">
-            <tr className="border-b border-tinta">
-              {tabla.columnas.map((c, i) => (
-                <th
-                  key={c}
-                  scope="col"
-                  className={`folio py-1 font-normal ${i > 0 ? 'text-right' : ''}`}
-                >
-                  {c}
-                </th>
-              ))}
-            </tr>
-          </thead>
-          <tbody>
-            {tabla.filas.map((f) => (
-              <tr key={f.join('|')} className="border-b border-linea">
-                {f.map((c, i) => (
-                  <td
-                    key={`${f[0]}-${tabla.columnas[i]}`}
-                    className={i > 0 ? 'py-1 text-right font-mono tabular-nums' : 'py-1'}
+      {abierta ? (
+        <div className="mt-1 overflow-x-auto">
+          <table className="w-full border-collapse text-left">
+            <caption className="sr-only">{tabla.titulo}</caption>
+            <thead className="sticky top-0 bg-papel">
+              <tr className="border-b border-linea">
+                {tabla.columnas.map((c, i) => (
+                  <th
+                    key={c}
+                    scope="col"
+                    className={`folio py-1 font-normal ${i > 0 ? 'text-right' : ''}`}
                   >
-                    {typeof c === 'number' ? new Intl.NumberFormat('es-AR').format(c) : (c ?? '—')}
-                  </td>
+                    {c}
+                  </th>
                 ))}
               </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+            </thead>
+            <tbody>
+              {tabla.filas.map((f, fila) => (
+                // biome-ignore lint/suspicious/noArrayIndexKey: hay filas idénticas; el orden es estable
+                <tr key={`${fila}-${f.join('|')}`} className="border-b border-linea">
+                  {f.map((c, i) => (
+                    <td
+                      key={tabla.columnas[i]}
+                      className={i > 0 ? 'py-1 text-right font-mono tabular-nums' : 'py-1'}
+                    >
+                      {typeof c === 'number' ? numero.format(c) : (c ?? '—')}
+                    </td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      ) : null}
     </details>
   );
 }
@@ -67,6 +76,7 @@ export function Marco({
   leyenda,
   children,
   className,
+  sinTarjeta = false,
 }: {
   id: string;
   titulo: string;
@@ -77,6 +87,8 @@ export function Marco({
   leyenda?: ReactNode;
   children: ReactNode;
   className?: string;
+  /** El gráfico ya trae su propia tarjeta (Amicro): no se envuelve en otra. */
+  sinTarjeta?: boolean;
 }) {
   const figura = useRef<HTMLElement>(null);
   const { organizacion } = useSesion();
@@ -100,10 +112,13 @@ export function Marco({
       ref={figura}
       data-grafico-id={id}
       aria-labelledby={idTitulo}
-      className={`min-w-0 ${className ?? ''}`}
+      className={`min-w-0 ${sinTarjeta ? '' : 'tarjeta p-4'} ${className ?? ''}`}
     >
-      <figcaption className="doble-regla mb-3 flex flex-wrap items-end justify-between gap-x-3 gap-y-2 pb-2">
-        <h3 id={idTitulo} className="font-display text-[18px] leading-tight text-tinta">
+      <figcaption className="mb-3 flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
+        <h3
+          id={idTitulo}
+          className="font-display text-[15px] font-semibold leading-tight text-tinta"
+        >
           {titulo}
         </h3>
         <div className="flex flex-wrap items-center gap-2">

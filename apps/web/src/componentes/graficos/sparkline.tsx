@@ -1,6 +1,7 @@
-import { Marcador } from './base';
-
-/** Sparkline mínima: línea de 1.5px y marcador en el último valor. Va con su valor en texto al lado. */
+/**
+ * Micro-gráfico en matriz de puntos: una columna de cuadraditos por valor, hasta `ancho` px.
+ * El último valor va en el color de marca; los anteriores, en tinta suave. Va con su valor en texto al lado.
+ */
 export function Sparkline({
   valores,
   etiqueta,
@@ -13,25 +14,43 @@ export function Sparkline({
   alto?: number;
 }) {
   if (valores.length < 2) return null;
-  const max = Math.max(...valores, 1);
-  const x = (i: number) => 3 + (i / (valores.length - 1)) * (ancho - 6);
-  const y = (v: number) => alto - 4 - (v / max) * (alto - 8);
+  const celda = 4;
+  const hueco = 1.5;
+  const paso = celda + hueco;
+  const maxColumnas = Math.max(2, Math.floor(ancho / paso));
+  // Si hay más períodos que columnas, se agrupan sumando para que entren.
+  const tam = Math.ceil(valores.length / maxColumnas);
+  const col: number[] = [];
+  for (let i = 0; i < valores.length; i += tam)
+    col.push(valores.slice(i, i + tam).reduce((s, v) => s + v, 0));
+  const max = Math.max(...col, 1);
+  const filasMax = Math.max(2, Math.floor(alto / paso));
+  const w = col.length * paso - hueco;
   return (
-    <svg width={ancho} height={alto} role="img" aria-label={etiqueta} className="shrink-0">
-      <path
-        d={valores.map((v, i) => `${i ? 'L' : 'M'}${x(i)} ${y(v)}`).join('')}
-        fill="none"
-        stroke="var(--tinta)"
-        strokeWidth="1.5"
-        strokeLinejoin="round"
-      />
-      <Marcador
-        forma="circulo"
-        x={x(valores.length - 1)}
-        y={y(valores.at(-1) ?? 0)}
-        r={3}
-        color="var(--color-principal-texto)"
-      />
+    <svg
+      width={w}
+      height={filasMax * paso - hueco}
+      role="img"
+      aria-label={etiqueta}
+      className="shrink-0"
+    >
+      {col.map((v, c) => {
+        const n = v <= 0 ? 0 : Math.max(1, Math.round((v / max) * filasMax));
+        const ultima = c === col.length - 1;
+        return Array.from({ length: Math.max(n, 1) }, (_, f) => (
+          <rect
+            // biome-ignore lint/suspicious/noArrayIndexKey: posiciones fijas de una grilla
+            key={`${c}-${f}`}
+            x={c * paso}
+            y={filasMax * paso - hueco - (f + 1) * paso + hueco}
+            width={celda}
+            height={celda}
+            rx="0.8"
+            fill={ultima ? 'var(--color-principal)' : 'var(--tinta-suave)'}
+            opacity={n === 0 ? 0.25 : ultima ? 1 : 0.55}
+          />
+        ));
+      })}
     </svg>
   );
 }

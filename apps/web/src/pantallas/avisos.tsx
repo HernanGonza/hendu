@@ -2,17 +2,17 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { Boton } from '../componentes/ui/boton';
 import { Campo, Entrada, Selector } from '../componentes/ui/campos';
-import { Dialogo } from '../componentes/ui/dialogo';
 import { EncabezadoPanel } from '../componentes/ui/encabezado-panel';
 import { Esqueleto, EstadoError, EstadoVacio } from '../componentes/ui/estados';
 import { avisar } from '../componentes/ui/notificaciones';
 import { Sello } from '../componentes/ui/sello';
+import { confirmar } from '../lib/alertas';
 import { api } from '../lib/api';
 import { useEtiquetas } from '../lib/etiquetas';
 import { useSesion } from '../lib/sesion';
 import { fechaCorta } from '../lib/tiempo';
 import { t } from '../textos/es-ar';
-import { MarcasDeRegistro, ReglaMedida } from './avisos-medida';
+import { ReglaMedida } from './avisos-medida';
 
 type Datos = {
   cupo: { mensual: number; usados: number; restante: number };
@@ -49,7 +49,6 @@ export function Avisos() {
   const [plantillaId, setPlantillaId] = useState('');
   const [valor, setValor] = useState('');
   const [zona, setZona] = useState('');
-  const [confirmando, setConfirmando] = useState(false);
   const previa = useQuery({
     queryKey: ['avisos-previa', zona],
     queryFn: () => api<Previa>(`/avisos/previa${zona ? `?zona=${encodeURIComponent(zona)}` : ''}`),
@@ -76,7 +75,7 @@ export function Avisos() {
   });
 
   const encabezado = (
-    <div className="shrink-0 px-4 pt-4 @3xl:px-6 @3xl:pt-5">
+    <div className="shrink-0 px-4 pt-6 md:px-8">
       <EncabezadoPanel titulo={t.avisos.titulo} descripcion={t.avisos.descripcion} />
     </div>
   );
@@ -91,7 +90,7 @@ export function Avisos() {
     return (
       <div className="flex h-full w-full flex-col" aria-busy>
         {encabezado}
-        <div className="grid gap-8 p-4 @3xl:grid-cols-2 @3xl:px-6">
+        <div className="grid gap-8 p-4 md:px-8 @3xl:grid-cols-2">
           <Esqueleto lineas={6} />
           <Esqueleto className="h-64" />
         </div>
@@ -113,17 +112,13 @@ export function Avisos() {
   return (
     <div className="flex h-full w-full min-w-0 flex-col">
       {encabezado}
-      <div className="min-h-0 flex-1 overflow-auto px-4 py-4 @3xl:px-6">
+      <div className="min-h-0 flex-1 overflow-auto px-4 py-4 md:px-8">
         <div className="grid gap-x-10 gap-y-10 @3xl:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
           <section aria-labelledby="aviso-nuevo" className="min-w-0">
-            <h2
-              id="aviso-nuevo"
-              className="mb-1 flex items-baseline gap-3 font-display text-[22px] text-tinta"
-            >
-              <span className="folio">01</span>
+            <h2 id="aviso-nuevo" className="mb-1 text-xl font-semibold tracking-tight text-tinta">
               {t.avisos.nuevo}
             </h2>
-            <div className="grid divide-y divide-linea border-y border-tinta @4xl:grid-cols-2 @4xl:divide-y-0 @4xl:gap-x-8">
+            <div className="grid divide-y divide-linea border-y border-linea @4xl:grid-cols-2 @4xl:divide-y-0 @4xl:gap-x-8">
               <div className="py-4 @4xl:col-span-2 @4xl:border-b @4xl:border-linea">
                 <Campo etiqueta={t.avisos.tituloInterno}>
                   <Entrada value={titulo} onChange={(e) => setTitulo(e.target.value)} />
@@ -161,7 +156,7 @@ export function Avisos() {
                 </Campo>
               </div>
             </div>
-            <div className="border-b border-linea py-4 text-[13px]" aria-live="polite">
+            <div className="py-4 text-[13px]" aria-live="polite">
               {previa.data ? (
                 <>
                   <p className="max-w-[68ch]">
@@ -186,7 +181,14 @@ export function Avisos() {
             <div className="flex flex-wrap items-center gap-3 pt-4">
               <Boton
                 disabled={deshabilitado}
-                onClick={() => setConfirmando(true)}
+                onClick={() =>
+                  void confirmar({
+                    titulo: `¿Enviar el aviso a ${previa.data?.conPermiso ?? 0} personas?`,
+                    texto: 'Una vez enviado no se puede deshacer.',
+                    confirmar: t.avisos.enviar,
+                    peligrosa: true,
+                  }).then((ok) => ok && enviar.mutate())
+                }
                 className="pointer-coarse:min-h-11"
               >
                 {t.avisos.enviar}
@@ -200,21 +202,18 @@ export function Avisos() {
           </section>
 
           <aside className="grid min-w-0 content-start gap-8 @3xl:sticky @3xl:top-0">
-            <section aria-label="Vista previa" className="relative border border-tinta p-5 pt-8">
-              <MarcasDeRegistro />
-              <p className="folio absolute left-1/2 top-2 -translate-x-1/2 bg-papel px-2 text-center">
+            <section aria-label="Vista previa" className="tarjeta p-5">
+              <p className="mb-3 text-sm font-medium text-tinta">
                 {t.avisos.prueba} · {t.avisos.comoLoVe}
               </p>
-              <div className="bg-sim-fondo p-4">
-                <div className="ml-auto max-w-[min(100%,26rem)] rounded-[2px] bg-sim-burbuja p-3 text-[14px] text-sim-texto">
+              <div className="rounded-2xl bg-sim-fondo p-4">
+                <div className="ml-auto max-w-[min(100%,26rem)] rounded-2xl rounded-tr-md bg-sim-burbuja p-3 text-[14px] text-sim-texto">
                   {plantilla ? (
                     <p className="whitespace-pre-wrap break-words">{texto}</p>
                   ) : (
                     <p className="opacity-70">{t.avisos.sinPlantilla}</p>
                   )}
-                  <p className="mt-2 text-right font-mono text-[11px] opacity-70">
-                    {organizacion.nombre}
-                  </p>
+                  <p className="mt-2 text-right text-[11px] opacity-70">{organizacion.nombre}</p>
                 </div>
               </div>
               <div className="mt-4">
@@ -233,10 +232,7 @@ export function Avisos() {
             </section>
 
             <section aria-labelledby="cupo-mes">
-              <h2
-                id="cupo-mes"
-                className="doble-regla mb-3 pb-2 font-display text-[18px] text-tinta"
-              >
+              <h2 id="cupo-mes" className="mb-3 text-lg font-semibold tracking-tight text-tinta">
                 {t.avisos.cupo}
               </h2>
               <p className="font-display text-4xl tabular-nums text-principal-texto">
@@ -257,22 +253,18 @@ export function Avisos() {
           </aside>
         </div>
 
-        <section aria-labelledby="historial" className="mt-12 border-t border-tinta pt-3">
-          <h2
-            id="historial"
-            className="mb-3 flex items-baseline gap-3 font-display text-[22px] text-tinta"
-          >
-            <span className="folio">02</span>
+        <section aria-labelledby="historial" className="mt-12">
+          <h2 id="historial" className="mb-3 text-lg font-semibold tracking-tight text-tinta">
             {t.avisos.historial}
           </h2>
           {datos.data.avisos.length === 0 ? (
             <EstadoVacio ilustracion="sobre" titulo={t.avisos.sinAvisos} />
           ) : (
-            <ol className="border-t border-linea">
+            <ol className="tarjeta divide-y divide-linea px-4">
               {datos.data.avisos.map((a) => (
                 <li
                   key={a.id}
-                  className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-4 gap-y-1 border-b border-linea py-2.5 @3xl:grid-cols-[7.5rem_minmax(0,1fr)_auto_auto_auto_auto]"
+                  className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-4 gap-y-1 py-3 @3xl:grid-cols-[7.5rem_minmax(0,1fr)_auto_auto_auto_auto]"
                 >
                   <span className="folio">{fechaCorta(a.creadoEn, organizacion.zonaHoraria)}</span>
                   <span className="min-w-0 break-words font-medium">{a.titulo}</span>
@@ -303,27 +295,6 @@ export function Avisos() {
           )}
         </section>
       </div>
-
-      <Dialogo
-        abierto={confirmando}
-        alCambiar={setConfirmando}
-        titulo={`¿Enviar el aviso a ${previa.data?.conPermiso ?? 0} personas?`}
-        descripcion="Una vez enviado no se puede deshacer."
-      >
-        <div className="flex justify-end gap-2">
-          <Boton variante="secundario" onClick={() => setConfirmando(false)}>
-            {t.comun.cancelar}
-          </Boton>
-          <Boton
-            onClick={() => {
-              setConfirmando(false);
-              enviar.mutate();
-            }}
-          >
-            {t.avisos.enviar}
-          </Boton>
-        </div>
-      </Dialogo>
     </div>
   );
 }

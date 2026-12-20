@@ -1,10 +1,12 @@
 export { BarrasHorizontales } from './barras-horizontales';
-export { BarrasVerticales } from './barras-verticales';
 export { ContextoDeReporte, type EntradaRegistro } from './contexto';
-export { Dispersion } from './dispersion';
 export { Histograma } from './histograma';
-export { LineaSerie } from './linea-serie';
 export { MapaCalor } from './mapa-calor';
 export { type AccionesExportar, MenuExportar } from './menu-exportar';
+export {
+  MonoBarras as BarrasVerticales,
+  MonoDispersion as Dispersion,
+  MonoDona as Torta,
+  MonoLinea as LineaSerie,
+} from './mono';
 export { Sparkline } from './sparkline';
-export { Torta } from './torta';

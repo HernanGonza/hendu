@@ -1,3 +1,4 @@
+import { useId } from 'react';
 import { t } from '../../textos/es-ar';
 import {
   Anuncio,
@@ -15,7 +16,78 @@ import { Marco } from './marco';
 
 export type SerieBarras = { nombre: string; valores: number[] };
 const ALTO = 260;
+const CELDA = 7;
+const HUECO = 2;
 const M = { i: 36, d: 8, s: 14, b: 28 };
+
+/** Una barra hecha de cuadraditos sobre una grilla de celdas apagadas (de la base al tope del eje). */
+function MatrizBarra({
+  x,
+  base,
+  ancho,
+  filasTotales,
+  filasLlenas,
+  color,
+  apagadas,
+}: {
+  x: number;
+  base: number;
+  ancho: number;
+  filasTotales: number;
+  filasLlenas: number;
+  color: string;
+  apagadas: boolean;
+}) {
+  const paso = CELDA + HUECO;
+  const columnas = Math.max(1, Math.floor((ancho + HUECO) / paso));
+  const ox = x + (ancho - (columnas * paso - HUECO)) / 2;
+  const celdas: { c: number; f: number }[] = [];
+  for (let f = 0; f < filasLlenas; f++) for (let c = 0; c < columnas; c++) celdas.push({ c, f });
+  // Las celdas apagadas son una sola trama repetida (un <pattern>), no cientos de rectángulos.
+  const trama = `apagada-${useId().replace(/:/g, '')}`;
+  const topeY = base - filasTotales * paso + HUECO;
+  return (
+    <g aria-hidden>
+      {apagadas ? (
+        <>
+          <defs>
+            <pattern
+              id={trama}
+              x={ox}
+              y={topeY}
+              width={paso}
+              height={paso}
+              patternUnits="userSpaceOnUse"
+            >
+              <rect width={CELDA} height={CELDA} rx="1.5" fill="var(--papel-3)" opacity="0.55" />
+            </pattern>
+          </defs>
+          <rect
+            x={ox}
+            y={topeY}
+            width={columnas * paso - HUECO}
+            height={filasTotales * paso - HUECO}
+            fill={`url(#${trama})`}
+          />
+        </>
+      ) : null}
+      {celdas.map(({ c, f }) => (
+        <rect
+          key={`${c}-${f}`}
+          x={ox + c * paso}
+          y={base - (f + 1) * paso + HUECO}
+          width={CELDA}
+          height={CELDA}
+          rx="1.5"
+          fill={color}
+          style={{
+            animation: `aparecer 260ms ${Math.min(f * 14, 280)}ms cubic-bezier(0.2, 0, 0, 1) both`,
+          }}
+        />
+      ))}
+    </g>
+  );
+}
 
 /** Barras verticales: simples, agrupadas o apiladas. Cada serie con su trama (nunca solo color). */
 export function BarrasVerticales({
@@ -25,6 +97,7 @@ export function BarrasVerticales({
   series,
   modo = 'agrupado',
   unidad = '',
+  puntos = false,
   selector,
   resumen,
 }: {
@@ -34,6 +107,8 @@ export function BarrasVerticales({
   series: SerieBarras[];
   modo?: 'agrupado' | 'apilado';
   unidad?: string;
+  /** Matriz de puntos: cada barra es una pila de cuadraditos (estilo tablero de instrumentos). */
+  puntos?: boolean;
   selector?: React.ReactNode;
   resumen: string;
 }) {
@@ -133,23 +208,51 @@ export function BarrasVerticales({
                         : x0 - grosor / 2;
                     const y = modo === 'agrupado' ? yEsc(v) : yEsc(acum + v);
                     acum += v;
-                    if (v <= 0) return null;
+                    if (v <= 0 && !puntos) return null;
                     return (
                       <g key={s.nombre}>
-                        <rect
-                          x={x}
-                          y={y}
-                          width={Math.max(1, grosor - (modo === 'agrupado' ? 1.5 : 0))}
-                          height={Math.max(1, h - (modo === 'apilado' ? 1.5 : 0))}
-                          fill={rellenoDe(uid, k)}
-                          stroke="var(--tinta)"
-                          strokeWidth="1"
-                          style={{
-                            transformBox: 'fill-box',
-                            transformOrigin: 'bottom',
-                            animation: 'crecer 220ms cubic-bezier(0.2, 0, 0, 1) both',
-                          }}
-                        />
+                        {puntos ? (
+                          <MatrizBarra
+                            x={x}
+                            base={yEsc(0)}
+                            ancho={Math.max(1, grosor - (modo === 'agrupado' ? 1.5 : 0))}
+                            filasTotales={Math.max(
+                              1,
+                              Math.floor((yEsc(0) - yEsc(tope)) / (CELDA + HUECO)),
+                            )}
+                            filasLlenas={
+                              v <= 0
+                                ? 0
+                                : Math.max(
+                                    1,
+                                    Math.round(
+                                      (v / tope) *
+                                        Math.max(
+                                          1,
+                                          Math.floor((yEsc(0) - yEsc(tope)) / (CELDA + HUECO)),
+                                        ),
+                                    ),
+                                  )
+                            }
+                            color={k % 2 === 0 ? 'var(--color-principal)' : 'var(--tinta-suave)'}
+                            apagadas={modo === 'agrupado' || k === 0}
+                          />
+                        ) : (
+                          <rect
+                            x={x}
+                            y={y}
+                            width={Math.max(1, grosor - (modo === 'agrupado' ? 1.5 : 0))}
+                            height={Math.max(1, h - (modo === 'apilado' ? 1.5 : 0))}
+                            fill={rellenoDe(uid, k)}
+                            stroke="var(--tinta)"
+                            strokeWidth="1"
+                            style={{
+                              transformBox: 'fill-box',
+                              transformOrigin: 'bottom',
+                              animation: 'crecer 220ms cubic-bezier(0.2, 0, 0, 1) both',
+                            }}
+                          />
+                        )}
                         {etiquetarValores && modo === 'agrupado' ? (
                           <text x={x + grosor / 2} y={y - 4} textAnchor="middle" style={TXT}>
                             {fmt(v)}

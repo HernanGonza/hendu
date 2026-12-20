@@ -640,3 +640,64 @@ describe('alta y validación en la página pública', () => {
     expect(r.estado).toBe(400);
   });
 });
+
+describe('gráficos propios de Indicadores', () => {
+  const cuerpo = { titulo: 'Canales', medida: 'porCanal', tipo: 'torta' };
+
+  it('cada persona crea, edita y borra los suyos; las demás no los ven ni los tocan', async () => {
+    const admin = await ingresar(A, 'admin');
+    const operadora = await ingresar(A, 'operadora');
+    const otraOrg = await ingresar(B, 'admin');
+
+    const creado = await pedir('/api/indicadores/graficos', { cuerpo, cookie: admin });
+    expect(creado.estado).toBe(201);
+    const id = creado.json.id as string;
+
+    expect((await pedir('/api/indicadores/graficos', { cookie: admin })).json).toContainEqual({
+      id,
+      ...cuerpo,
+    });
+    expect(
+      (await pedir('/api/indicadores/graficos', { cookie: operadora })).json.map(
+        (g: { id: string }) => g.id,
+      ),
+    ).not.toContain(id);
+    expect(
+      (await pedir('/api/indicadores/graficos', { cookie: otraOrg })).json.map(
+        (g: { id: string }) => g.id,
+      ),
+    ).not.toContain(id);
+
+    const ajeno = { metodo: 'PUT', cuerpo: { ...cuerpo, titulo: 'Otro' } };
+    expect(
+      (await pedir(`/api/indicadores/graficos/${id}`, { ...ajeno, cookie: operadora })).estado,
+    ).toBe(404);
+    expect(
+      (await pedir(`/api/indicadores/graficos/${id}`, { metodo: 'DELETE', cookie: otraOrg }))
+        .estado,
+    ).toBe(404);
+
+    const editado = await pedir(`/api/indicadores/graficos/${id}`, {
+      metodo: 'PUT',
+      cuerpo: { ...cuerpo, titulo: 'Por canal', tipo: 'barras' },
+      cookie: admin,
+    });
+    expect(editado.json).toMatchObject({ titulo: 'Por canal', tipo: 'barras' });
+
+    expect(
+      (await pedir(`/api/indicadores/graficos/${id}`, { metodo: 'DELETE', cookie: admin })).estado,
+    ).toBe(200);
+    const quedan = (await pedir('/api/indicadores/graficos', { cookie: admin })).json;
+    expect(quedan.map((g: { id: string }) => g.id)).not.toContain(id);
+  });
+
+  it('rechaza medidas y tipos que no existen, y exige sesión', async () => {
+    const admin = await ingresar(A, 'admin');
+    const mala = await pedir('/api/indicadores/graficos', {
+      cuerpo: { ...cuerpo, medida: 'dni' },
+      cookie: admin,
+    });
+    expect(mala.estado).toBe(400);
+    expect((await pedir('/api/indicadores/graficos')).estado).toBe(401);
+  });
+});

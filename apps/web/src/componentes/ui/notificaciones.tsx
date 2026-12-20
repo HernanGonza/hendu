@@ -1,35 +1,46 @@
-import { Toaster as Sonner, toast } from 'sonner';
+import { useEffect } from 'react';
+import {
+  Toaster as PilaDeTostadas,
+  type ToastLines,
+  type ToastOptions,
+  type ToastTask,
+  usePromiseToast,
+} from '../../vendor/kokonut/promise-toast';
 
 /**
- * Notificaciones (sonner) estilizadas al sistema: papel con filete, esquina recta, canto de papel,
- * barra de 3px por tipo (más ícono y texto: nunca solo color). Montar una sola vez, en `main`.
+ * Notificaciones con el "Promise Toast" de Kokonut UI (vendor/, sin tocar su estilo).
+ * Montar `<Toaster />` una sola vez en `main`. Se lanzan con `avisar`.
  */
+type Mostrar = ReturnType<typeof usePromiseToast>['show'];
+let mostrar: Mostrar | null = null;
+
+type Opciones = { description?: string; duration?: number };
+const lineas = (t: string, o?: Opciones): ToastLines => (o?.description ? [t, o.description] : t);
+
+export const avisar = {
+  success: (t: string, o?: Opciones) =>
+    mostrar?.(() => Promise.resolve(), { loading: t, success: lineas(t, o), error: t }),
+  info: (t: string, o?: Opciones) =>
+    mostrar?.(() => Promise.resolve(), { loading: t, success: lineas(t, o), error: t }),
+  error: (t: string, o?: Opciones) =>
+    mostrar?.(() => Promise.reject(new Error(t)), { loading: t, success: t, error: lineas(t, o) }),
+  /** Tarea con promesa: cargando → éxito o error (con Reintentar), y Deshacer opcional. */
+  promesa: <T,>(tarea: ToastTask<T>, opciones: ToastOptions<T>) => mostrar?.(tarea, opciones),
+};
+
 export function Toaster() {
+  const toaster = usePromiseToast();
+  useEffect(() => {
+    mostrar = toaster.show;
+    return () => {
+      mostrar = null;
+    };
+  }, [toaster.show]);
   return (
-    <Sonner
-      position="bottom-right"
-      visibleToasts={3}
-      toastOptions={{
-        unstyled: true,
-        classNames: {
-          toast:
-            'flex w-[min(360px,calc(100vw-2rem))] items-start gap-3 border border-tinta border-l-[3px] bg-papel p-3 text-[13px] text-tinta shadow-canto',
-          title: 'font-medium leading-snug',
-          description: 'mt-0.5 text-xs text-tinta-suave',
-          icon: 'mt-0.5 shrink-0',
-          actionButton:
-            'ml-auto h-7 shrink-0 border border-tinta px-2 text-xs font-medium hover:bg-papel-3',
-          cancelButton: 'ml-auto h-7 shrink-0 px-2 text-xs text-tinta-suave hover:bg-papel-3',
-          closeButton: 'bg-papel border border-tinta',
-          success: 'border-l-ok',
-          error: 'border-l-peligro',
-          warning: 'border-l-aviso',
-          info: 'border-l-info',
-        },
-      }}
-    />
+    <div className="pointer-events-none fixed right-4 bottom-4 z-[70] w-[min(380px,calc(100vw-2rem))]">
+      <div className="[&_section]:pointer-events-none [&_section_*]:pointer-events-auto">
+        <PilaDeTostadas toaster={toaster} />
+      </div>
+    </div>
   );
 }
-
-/** Lanzador de notificaciones: `avisar.success('Aviso en camino')`, `avisar.error(…)`. */
-export const avisar = toast;

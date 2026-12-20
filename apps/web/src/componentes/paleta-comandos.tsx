@@ -39,12 +39,12 @@ export function PaletaComandos({
       onOpenChange={alCambiar}
       label={t.paleta.titulo}
       overlayClassName="velo fixed inset-0 z-40 bg-tinta/45"
-      contentClassName="dialogo fixed top-[18vh] left-1/2 z-50 w-[min(34rem,92vw)] -translate-x-1/2 border border-tinta bg-papel text-tinta shadow-canto"
+      contentClassName="dialogo fixed top-[18vh] left-1/2 z-50 w-[min(34rem,92vw)] -translate-x-1/2 border border-linea bg-papel text-tinta shadow-canto"
     >
       <Command.Input
         autoFocus
         placeholder={t.paleta.placeholder}
-        className="h-12 w-full border-0 border-b border-tinta bg-transparent px-3 text-[15px] text-tinta outline-none placeholder:text-tinta-suave"
+        className="h-12 w-full border-0 border-b border-linea bg-transparent px-3 text-[15px] text-tinta outline-none placeholder:text-tinta-suave"
       />
       <Command.List className="max-h-[min(24rem,60vh)] overflow-auto py-1">
         <Command.Empty className="px-3 py-6 text-center text-[13px] text-tinta-suave">

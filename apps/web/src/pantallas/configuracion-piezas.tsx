@@ -23,7 +23,7 @@ export function GrillaFormulario({
   className?: string;
 }) {
   return (
-    <div className={cn('grid border-t border-tinta @3xl:grid-cols-2 @3xl:gap-x-10', className)}>
+    <div className={cn('grid border-t border-linea @3xl:grid-cols-2 @3xl:gap-x-10', className)}>
       {children}
     </div>
   );
@@ -42,7 +42,7 @@ export function PieGuardado({
   deshabilitado?: boolean;
 }) {
   return (
-    <div className="sticky bottom-0 z-10 -mx-4 mt-6 flex items-center justify-between gap-3 border-t border-tinta bg-papel px-4 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] @3xl:-mx-6 @3xl:px-6">
+    <div className="sticky bottom-0 z-10 -mx-4 mt-6 flex items-center justify-between gap-3 border-t border-linea bg-papel px-4 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] @3xl:-mx-6 @3xl:px-6">
       <p role="status" className="min-w-0">
         {sucio ? (
           <Sello tono="aviso" chico>
@@ -101,7 +101,7 @@ export function MuestraDeMarca({ principal, acento }: { principal: string; acent
           x ? (
             <div
               key={x.modo}
-              className="border border-tinta p-3"
+              className="border border-linea p-3"
               style={{ background: x.tema['--papel'], color: x.tema['--tinta'] }}
             >
               <p

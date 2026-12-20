@@ -24,7 +24,7 @@ export function Pista({
       <span
         aria-hidden
         className={cn(
-          'pista absolute z-50 flex items-center gap-2 whitespace-nowrap border border-tinta bg-papel px-2 py-1 text-xs font-medium text-tinta shadow-canto',
+          'pista absolute z-50 flex items-center gap-2 whitespace-nowrap border border-linea bg-papel px-2 py-1 text-xs font-medium text-tinta shadow-canto',
           lado === 'derecha'
             ? 'top-1/2 left-full ml-3 -translate-y-1/2'
             : 'bottom-full left-1/2 mb-2 -translate-x-1/2',
