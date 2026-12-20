@@ -1,8 +1,16 @@
 @import "tailwindcss";
 
-/* Tokens del sistema de diseño. Los de marca se reemplazan al ingresar con la configuración de
-   la organización (ver lib/tema.ts); los neutros y semánticos son fijos y cumplen contraste AA. */
+/* Sistema visual "Cuaderno de guardia".
+   - El color de cada organización es TINTA: tiñe el papel (fondo) y el texto de marca.
+   - --papel*, --tinta*, --color-principal*, --color-acento* los calcula lib/tema.ts en runtime
+     (con contraste verificado por pruebas); acá solo hay valores neutros de arranque.
+   - Estructura: filetes de 1px, reglas dobles, radios 0–2px, un solo "canto de papel" como sombra. */
 @theme {
+  --font-sans: "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Fraunces Variable", "Iowan Old Style", Georgia, serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
+
+  /* Marca (se reemplazan al ingresar) */
   --color-principal: #334155;
   --color-sobre-principal: #ffffff;
   --color-principal-hover: #2b3645;
@@ -11,18 +19,39 @@
   --color-acento: #0369a1;
   --color-sobre-acento: #ffffff;
   --color-acento-suave: #e0eaf0;
+  --color-acento-texto: #035a89;
 
-  --color-gris-50: #fafaf9;
-  --color-gris-100: #f5f5f4;
-  --color-gris-200: #e7e5e4;
-  --color-gris-300: #d6d3d1;
-  --color-gris-400: #a8a29e;
-  --color-gris-500: #78716c;
-  --color-gris-600: #57534e;
-  --color-gris-700: #44403c;
-  --color-gris-800: #292524;
-  --color-gris-900: #1c1917;
+  /* Papel y tinta */
+  --papel: #faf9f7;
+  --papel-2: #f2f0ed;
+  --papel-3: #e9e6e2;
+  --tinta: #1f1c19;
+  --tinta-suave: #5b5651;
+  --linea: #d9d5d0;
 
+  /* Alias semánticos para Tailwind: bg-papel, text-tinta, border-linea… */
+  --color-papel: var(--papel);
+  --color-papel-2: var(--papel-2);
+  --color-papel-3: var(--papel-3);
+  --color-tinta: var(--tinta);
+  --color-tinta-suave: var(--tinta-suave);
+  --color-linea: var(--linea);
+  --color-panel: var(--papel);
+
+  /* Escala heredada de las primeras pantallas, ahora tintada por la marca y con modo oscuro */
+  --color-white: var(--papel);
+  --color-gris-50: var(--papel);
+  --color-gris-100: var(--papel-2);
+  --color-gris-200: var(--papel-3);
+  --color-gris-300: var(--linea);
+  --color-gris-400: var(--tinta-suave);
+  --color-gris-500: var(--tinta-suave);
+  --color-gris-600: var(--tinta-suave);
+  --color-gris-700: var(--tinta);
+  --color-gris-800: var(--tinta);
+  --color-gris-900: var(--tinta);
+
+  /* Estados: sellos con forma y texto; el color solo refuerza */
   --color-ok: #166534;
   --color-ok-suave: #dcfce7;
   --color-aviso: #92400e;
@@ -32,22 +61,67 @@
   --color-info: #1d4ed8;
   --color-info-suave: #dbeafe;
 
-  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  --radius-control: 0.5rem;
+  /* Simulación de la vista previa de WhatsApp: no es marca de nadie */
+  --color-sim-fondo: #e6ded3;
+  --color-sim-burbuja: #d9fdd3;
+  --color-sim-texto: #111b21;
+
+  --radius-control: 2px;
+  --shadow-canto: 0 2px 0 var(--linea);
+}
+
+/* Modo oscuro: tinta sobre papel invertido. Los estados se reajustan para seguir cumpliendo AA. */
+:root[data-tema="oscuro"] {
+  color-scheme: dark;
+  --color-ok: #86efac;
+  --color-ok-suave: #14301e;
+  --color-aviso: #fcd34d;
+  --color-aviso-suave: #3a2a0c;
+  --color-peligro: #fca5a5;
+  --color-peligro-suave: #411414;
+  --color-info: #93c5fd;
+  --color-info-suave: #14284a;
+  --color-sim-fondo: #0b141a;
+  --color-sim-burbuja: #005c4b;
+  --color-sim-texto: #e9edef;
 }
 
 @layer base {
   html {
     font-family: var(--font-sans);
-    color: var(--color-gris-900);
-    background: var(--color-gris-50);
+    font-size: 14px;
+    line-height: 1.5;
+    color: var(--tinta);
+    background: var(--papel);
+    -webkit-font-smoothing: antialiased;
+    font-feature-settings: "tnum" 1;
   }
   body {
     margin: 0;
   }
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    font-weight: 560;
+    letter-spacing: -0.01em;
+    font-variation-settings: "SOFT" 0;
+  }
+  ::selection {
+    background: var(--color-principal);
+    color: var(--color-sobre-principal);
+  }
   :focus-visible {
     outline: 2px solid var(--color-principal-texto);
     outline-offset: 2px;
+  }
+  button,
+  [role="button"],
+  a {
+    cursor: pointer;
+  }
+  button:disabled {
+    cursor: not-allowed;
   }
   @media (prefers-reduced-motion: reduce) {
     *,
@@ -59,4 +133,110 @@
       transition-duration: 0.01ms !important;
     }
   }
+}
+
+@layer components {
+  /* Folio: dato en mono, mayúsculas chicas */
+  .folio {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--tinta-suave);
+    font-variant-numeric: tabular-nums;
+  }
+  /* Doble regla bajo el encabezado de cada panel */
+  .doble-regla {
+    border-bottom: 1px solid var(--tinta);
+    box-shadow:
+      0 3px 0 -2px var(--papel),
+      0 4px 0 -2px var(--linea);
+    position: relative;
+  }
+  .doble-regla::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -4px;
+    height: 1px;
+    background: var(--tinta);
+    transform-origin: left;
+    animation: dibujar 220ms cubic-bezier(0.2, 0, 0, 1) both;
+  }
+  .filete {
+    border-color: var(--linea);
+  }
+  /* Esquina cortada a 45° (sellos y botón principal) */
+  .esquina-cortada {
+    clip-path: polygon(0 0, calc(100% - 6px) 0, 100% 6px, 100% 100%, 0 100%);
+  }
+  /* Grano de papel: solo en superficies de marca y fondo, apagado con prefers-contrast */
+  .grano {
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='120'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .5 0'/></filter><rect width='100%' height='100%' filter='url(%23n)' opacity='.55'/></svg>");
+    background-blend-mode: soft-light;
+  }
+  @media (prefers-contrast: more), (prefers-reduced-transparency: reduce) {
+    .grano {
+      background-image: none;
+    }
+  }
+  /* Nota interna: fondo rayado fino (patrón, no color) */
+  .rayado {
+    background-image: repeating-linear-gradient(
+      -45deg,
+      transparent 0 6px,
+      color-mix(in oklab, var(--tinta) 7%, transparent) 6px 7px
+    );
+  }
+  .kbd {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    border: 1px solid var(--linea);
+    border-bottom-width: 2px;
+    padding: 0 5px;
+    border-radius: 2px;
+    background: var(--papel-2);
+  }
+}
+
+@keyframes dibujar {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+@keyframes asentar {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes estampar {
+  from {
+    transform: scale(1.08);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+@keyframes pulso {
+  50% {
+    opacity: 0.55;
+  }
+}
+@utility animar-asentar {
+  animation: asentar 160ms cubic-bezier(0.2, 0, 0, 1) both;
+}
+@utility animar-estampar {
+  animation: estampar 140ms cubic-bezier(0.2, 0, 0, 1) both;
+}
+@utility animar-pulso {
+  animation: pulso 1.4s ease-in-out infinite;
 }

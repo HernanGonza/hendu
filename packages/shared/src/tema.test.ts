@@ -70,3 +70,60 @@ describe('construirTema', () => {
     expect(() => construirTema({ colorPrincipal: 'rojo', colorAcento: '#000000' })).toThrow();
   });
 });
+
+// Papel y tinta: la identidad visual sale del color de cada organización y siempre cumple contraste.
+const MARCAS_DE_PRUEBA = [
+  '#FFD500', // amarillo claro
+  '#0B1B4D', // azul muy oscuro
+  '#FAFAFA', // casi blanco
+  '#0A0A0A', // casi negro
+  '#D32F2F', // rojo
+  '#2E7D32', // verde
+  '#C2185B', // magenta
+  '#808080', // gris medio
+];
+
+describe.each(['claro', 'oscuro'] as const)('papel y tinta en modo %s', (modo) => {
+  for (const marca of MARCAS_DE_PRUEBA) {
+    it(`cumple contraste con la marca ${marca}`, () => {
+      const t = construirTema({ colorPrincipal: marca, colorAcento: marca }, modo);
+      for (const papel of ['--papel', '--papel-2', '--papel-3'] as const) {
+        expect(razonDeContraste(t['--tinta'], t[papel]), `tinta/${papel}`).toBeGreaterThanOrEqual(
+          7,
+        );
+        expect(
+          razonDeContraste(t['--tinta-suave'], t[papel]),
+          `tinta-suave/${papel}`,
+        ).toBeGreaterThanOrEqual(4.5);
+        expect(
+          razonDeContraste(t['--color-principal-texto'], t[papel]),
+          `principal-texto/${papel}`,
+        ).toBeGreaterThanOrEqual(4.5);
+        expect(
+          razonDeContraste(t['--color-acento-texto'], t[papel]),
+          `acento-texto/${papel}`,
+        ).toBeGreaterThanOrEqual(4.5);
+      }
+      expect(
+        razonDeContraste(t['--color-sobre-principal'], t['--color-principal']),
+      ).toBeGreaterThanOrEqual(4.5);
+      expect(
+        razonDeContraste(t['--color-sobre-acento'], t['--color-acento']),
+      ).toBeGreaterThanOrEqual(4.5);
+      for (const v of Object.values(t)) expect(esHexValido(v), v).toBe(true);
+    });
+  }
+
+  it('el papel toma el matiz de la marca: dos marcas distintas dan papeles distintos', () => {
+    const a = construirTema({ colorPrincipal: '#2E7D32', colorAcento: '#2E7D32' }, modo);
+    const b = construirTema({ colorPrincipal: '#C2185B', colorAcento: '#C2185B' }, modo);
+    expect(a['--papel']).not.toBe(b['--papel']);
+  });
+
+  it('el modo oscuro tiene el papel más oscuro que la tinta y el claro al revés', () => {
+    const t = construirTema({ colorPrincipal: '#2E7D32', colorAcento: '#C2185B' }, modo);
+    const papelMasClaro =
+      razonDeContraste(t['--papel'], '#FFFFFF') < razonDeContraste(t['--tinta'], '#FFFFFF');
+    expect(papelMasClaro).toBe(modo === 'claro');
+  });
+});
