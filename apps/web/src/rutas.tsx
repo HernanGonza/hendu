@@ -8,12 +8,13 @@ import { ComponentesDev } from './pantallas/componentes-dev';
 import { Configuracion } from './pantallas/configuracion';
 import { Indicadores } from './pantallas/indicadores';
 import { Ingreso } from './pantallas/ingreso';
-import { Inicio } from './pantallas/inicio';
+import { Portada } from './pantallas/portada';
 import { Simulador } from './pantallas/simulador';
 import { Temas } from './pantallas/temas';
 
 const raiz = createRootRoute({ component: Outlet });
 
+const portada = createRoute({ getParentRoute: () => raiz, path: '/', component: Portada });
 const ingreso = createRoute({ getParentRoute: () => raiz, path: '/ingreso', component: Ingreso });
 const simulador = createRoute({
   getParentRoute: () => raiz,
@@ -28,7 +29,6 @@ const componentesDev = createRoute({
 const temas = createRoute({ getParentRoute: () => raiz, path: '/dev/temas', component: Temas });
 
 const panel = createRoute({ getParentRoute: () => raiz, id: 'panel', component: Estructura });
-const inicio = createRoute({ getParentRoute: () => panel, path: '/', component: Inicio });
 const area = createRoute({ getParentRoute: () => panel, path: '/area', component: PanelArea });
 const bandeja = createRoute({ getParentRoute: () => panel, path: '/bandeja', component: Bandeja });
 const afiliados = createRoute({
@@ -61,12 +61,12 @@ const conversacion = createRoute({
 });
 
 const arbol = raiz.addChildren([
+  portada,
   ingreso,
   simulador,
   temas,
   componentesDev,
   panel.addChildren([
-    inicio,
     area,
     bandeja.addChildren([conversacion]),
     afiliados.addChildren([afiliado]),

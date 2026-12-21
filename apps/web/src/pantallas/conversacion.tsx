@@ -369,7 +369,7 @@ export function Conversacion({
       <footer className="shrink-0 bg-papel-2 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] md:px-6">
         <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
           <fieldset
-            className="flex items-center rounded-full bg-papel-3 px-1"
+            className="flex items-center rounded-control bg-papel-3 px-1"
             aria-label={t.atencion.tipoMensaje}
           >
             {[false, true].map((nota) => (
@@ -409,7 +409,7 @@ export function Conversacion({
         <div className="relative">
           {sugerencias.length > 0 ? (
             <ul
-              className="absolute bottom-full mb-2 w-full rounded-2xl border border-linea bg-papel-2 shadow-[0_16px_40px_-20px_oklch(0.25_0.03_260/0.4)]"
+              className="absolute bottom-full mb-2 w-full rounded-2xl border border-linea bg-papel-2"
               aria-label={t.atencion.rapidasTitulo}
             >
               {sugerencias.map((r) => (

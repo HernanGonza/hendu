@@ -62,7 +62,7 @@ type Fila = { nombre?: string; valor?: unknown; color?: string; name?: string; v
 function _Tip({ active, payload, label }: { active?: boolean; payload?: Fila[]; label?: string }) {
   if (!active || !payload?.length) return null;
   return (
-    <div className="tarjeta px-2.5 py-1.5 text-xs shadow-[0_8px_24px_-10px_oklch(0_0_0/0.5)]">
+    <div className="tarjeta px-2.5 py-1.5 text-xs">
       {label ? <p className="mb-1 font-medium text-tinta">{label}</p> : null}
       {payload.map((p) => (
         <p key={String(p.name)} className="flex items-center gap-2 text-tinta-suave">

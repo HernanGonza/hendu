@@ -25,14 +25,17 @@
     display: inline-flex;
     align-items: center;
     gap: 4px;
-    padding: 3px 10px;
-    border-radius: 999px;
-    font-family: var(--font-sans);
-    font-size: 12px;
+    padding: 2px 8px;
+    border-radius: 2px;
+    border: 1px solid color-mix(in oklab, currentColor 35%, transparent);
+    font-family: var(--font-mono);
+    font-size: 11px;
     font-weight: 500;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
     line-height: 16px;
     white-space: nowrap;
-    background: color-mix(in oklab, currentColor 13%, transparent);
+    background: color-mix(in oklab, currentColor 8%, transparent);
   }
   .sello-sm {
     padding: 1px 6px;
@@ -48,8 +51,8 @@
     width: 18px;
     height: 18px;
     margin: 0;
-    border: 1.5px solid color-mix(in oklab, var(--tinta) 28%, var(--papel));
-    border-radius: 6px;
+    border: 1.5px solid color-mix(in oklab, var(--tinta) 45%, var(--papel));
+    border-radius: 2px;
     background: var(--papel-2);
     cursor: pointer;
   }
@@ -165,24 +168,45 @@
   }
 }
 
-/* SweetAlert2: redondeo y tipografía de la plataforma (los colores los pasa `confirmar`) */
+/* SweetAlert2: estilo plano de la plataforma, esquinas rectas y filete (los colores los pasa `confirmar`) */
 .swal-plataforma {
-  border-radius: 28px;
+  border-radius: var(--radius-control);
   font-family: var(--font-sans);
-  border: 1px solid var(--linea);
+  border: 1px solid var(--tinta);
+  box-shadow: none;
+  padding: 1.75rem 1.5rem 1.5rem;
 }
 .swal-plataforma .swal2-title {
   font-size: 1.35rem;
   font-weight: 600;
-  letter-spacing: -0.01em;
+  letter-spacing: -0.03em;
+}
+.swal-plataforma .swal2-html-container {
+  color: var(--tinta-suave);
 }
 .swal-plataforma .swal2-styled {
-  border-radius: 999px;
+  border-radius: var(--radius-control);
   font-weight: 500;
   padding: 0.65em 1.4em;
+  box-shadow: none;
+}
+.swal-plataforma .swal2-styled:focus-visible {
+  box-shadow:
+    0 0 0 2px var(--papel),
+    0 0 0 4px var(--tinta);
+}
+.swal-confirmar {
+  color: var(--papel);
+}
+.swal-confirmar-peligro {
+  color: #fff;
 }
 .swal-cancelar {
   color: var(--tinta);
+  border: 1px solid var(--linea);
+}
+.swal-cancelar:hover {
+  border-color: var(--tinta);
 }
 
 /* Los diálogos y cajones modales bloquean el puntero fuera de ellos; la confirmación va por encima. */
@@ -194,4 +218,172 @@
 /* Los cajones flotan con margen: sin el relleno que vaul agrega detrás para el rebote. */
 [data-vaul-drawer]::after {
   display: none;
+}
+
+/*
+From Uiverse.io by PriyanshuGupta28 - https://uiverse.io/PriyanshuGupta28/calm-earwig-94
+MIT License, Copyright (c) PriyanshuGupta28 (Priyanshu Gupta)
+*/
+@layer components {
+  .cargador {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 9px;
+    height: 9px;
+  }
+  .cargador > span {
+    position: absolute;
+    width: 50%;
+    height: 150%;
+    background: currentColor;
+    transform: rotate(calc(var(--rotation) * 1deg)) translate(0, calc(var(--translation) * 1%));
+    animation: cargador-fzua35 1s calc(var(--delay) * 1s) infinite ease;
+  }
+  .cargador > span:nth-child(1) {
+    --delay: 0.1;
+    --rotation: 36;
+    --translation: 150;
+  }
+  .cargador > span:nth-child(2) {
+    --delay: 0.2;
+    --rotation: 72;
+    --translation: 150;
+  }
+  .cargador > span:nth-child(3) {
+    --delay: 0.3;
+    --rotation: 108;
+    --translation: 150;
+  }
+  .cargador > span:nth-child(4) {
+    --delay: 0.4;
+    --rotation: 144;
+    --translation: 150;
+  }
+  .cargador > span:nth-child(5) {
+    --delay: 0.5;
+    --rotation: 180;
+    --translation: 150;
+  }
+  .cargador > span:nth-child(6) {
+    --delay: 0.6;
+    --rotation: 216;
+    --translation: 150;
+  }
+  .cargador > span:nth-child(7) {
+    --delay: 0.7;
+    --rotation: 252;
+    --translation: 150;
+  }
+  .cargador > span:nth-child(8) {
+    --delay: 0.8;
+    --rotation: 288;
+    --translation: 150;
+  }
+  .cargador > span:nth-child(9) {
+    --delay: 0.9;
+    --rotation: 324;
+    --translation: 150;
+  }
+  .cargador > span:nth-child(10) {
+    --delay: 1;
+    --rotation: 360;
+    --translation: 150;
+  }
+}
+
+@keyframes cargador-fzua35 {
+  0%,
+  10%,
+  20%,
+  30%,
+  50%,
+  60%,
+  70%,
+  80%,
+  90%,
+  100% {
+    transform: rotate(calc(var(--rotation) * 1deg)) translate(0, calc(var(--translation) * 1%));
+  }
+
+  50% {
+    transform: rotate(calc(var(--rotation) * 1deg)) translate(0, calc(var(--translation) * 1.5%));
+  }
+}
+
+/*
+From Uiverse.io by dovatgabriel - https://uiverse.io/dovatgabriel/unlucky-stingray-83
+MIT License, Copyright (c) dovatgabriel (Gabriel)
+*/
+@layer components {
+  .onda-puntos {
+    --uib-size: 50px;
+    --uib-speed: 0.6s;
+    display: flex;
+    flex-flow: row nowrap;
+    align-items: center;
+    justify-content: space-between;
+    width: var(--uib-size);
+    height: calc(var(--uib-size) * 0.17);
+    padding-top: calc(var(--uib-size) * 0.34);
+  }
+  .onda-puntos > span {
+    flex-shrink: 0;
+    width: calc(var(--uib-size) * 0.17);
+    height: calc(var(--uib-size) * 0.17);
+    border-radius: 50%;
+    background-color: currentColor;
+    will-change: transform;
+  }
+  .onda-puntos > span:nth-child(1) {
+    animation: onda-puntos-salto var(--uib-speed) ease-in-out calc(var(--uib-speed) * -0.45)
+      infinite;
+  }
+  .onda-puntos > span:nth-child(2) {
+    animation: onda-puntos-salto var(--uib-speed) ease-in-out calc(var(--uib-speed) * -0.3) infinite;
+  }
+  .onda-puntos > span:nth-child(3) {
+    animation: onda-puntos-salto var(--uib-speed) ease-in-out calc(var(--uib-speed) * -0.15)
+      infinite;
+  }
+  .onda-puntos > span:nth-child(4) {
+    animation: onda-puntos-salto var(--uib-speed) ease-in-out infinite;
+  }
+}
+
+@keyframes onda-puntos-salto {
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
+
+  50% {
+    transform: translateY(-200%);
+  }
+}
+
+/* Ingreso: una línea de lectura recorre la ficha de arriba abajo */
+.ficha-barrido {
+  position: absolute;
+  top: 12.5%;
+  right: 18.75%;
+  left: 18.75%;
+  height: 2px;
+  background: currentColor;
+  opacity: 0.55;
+  animation: ficha-barrer 3.6s ease-in-out infinite;
+}
+@keyframes ficha-barrer {
+  0%,
+  100% {
+    top: 12.5%;
+    opacity: 0;
+  }
+  15%,
+  85% {
+    opacity: 0.55;
+  }
+  50% {
+    top: 87%;
+  }
 }

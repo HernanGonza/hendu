@@ -97,8 +97,8 @@ const FilaBandeja = memo(function FilaBandeja({ item, elegida, ahora, zona, abri
         onClick={() => abrir(item.id)}
         aria-current={elegida || undefined}
         className={cn(
-          'relative block min-h-16 w-full rounded-[20px] px-5 py-3 text-left transition-colors hover:bg-papel-2 hover:shadow-[0_8px_24px_-16px_oklch(0.25_0.03_260/0.3)]',
-          elegida && 'bg-papel-2 shadow-[0_8px_24px_-16px_oklch(0.25_0.03_260/0.3)]',
+          'relative block min-h-16 w-full rounded-control border border-linea bg-papel px-5 py-3 text-left transition-colors hover:border-tinta-suave hover:bg-papel-2',
+          elegida && 'border-tinta bg-papel-2',
         )}
       >
         <span className="flex items-baseline gap-2">
@@ -278,7 +278,7 @@ export function Bandeja() {
   })();
 
   const panelConversacion = (
-    <section className="h-full min-h-0 min-w-0 overflow-hidden rounded-[22px] border border-linea bg-papel-2 shadow-[0_8px_24px_-18px_oklch(0.25_0.03_260/0.35)]">
+    <section className="h-full min-h-0 min-w-0 overflow-hidden rounded-control border border-linea bg-papel-2">
       {mostrado ? (
         <Conversacion
           key={mostrado.id}
@@ -314,7 +314,7 @@ export function Bandeja() {
   const panelFicha = verFichaAlLado ? (
     <aside
       aria-label={t.atencion.fichaTitulo}
-      className="h-full min-h-0 overflow-auto rounded-[22px] border border-linea bg-papel-2 shadow-[0_8px_24px_-18px_oklch(0.25_0.03_260/0.35)]"
+      className="h-full min-h-0 overflow-auto rounded-control border border-linea bg-papel-2"
     >
       {mostrado ? <PanelContexto detalle={mostrado.data} /> : null}
     </aside>
@@ -346,7 +346,7 @@ export function Bandeja() {
               <Entrada
                 ref={buscador}
                 type="search"
-                className="h-12 rounded-full pl-11 max-md:h-12"
+                className="h-12 rounded-control pl-11 max-md:h-12"
                 value={q}
                 onChange={(e) => setQ(e.target.value)}
                 placeholder={t.bandeja.buscar}
@@ -361,9 +361,9 @@ export function Bandeja() {
                   aria-pressed={filtro === f}
                   onClick={() => setFiltro(f)}
                   className={cn(
-                    'inline-flex h-9 items-center gap-2 rounded-full border border-linea px-4 text-[13px] font-medium transition-all max-md:h-11',
+                    'inline-flex h-9 items-center gap-2 rounded-control border border-linea px-4 text-[13px] font-medium transition-all max-md:h-11',
                     filtro === f
-                      ? 'bg-tinta text-papel shadow-[0_6px_16px_-8px_oklch(0.25_0.03_260/0.5)]'
+                      ? 'bg-tinta text-papel'
                       : 'bg-papel-3 text-tinta-suave hover:text-tinta',
                   )}
                 >
@@ -378,7 +378,7 @@ export function Bandeja() {
             </fieldset>
           </div>
 
-          <ul className="flex min-h-0 flex-1 flex-col gap-1 overflow-auto pt-2 pb-8">
+          <ul className="flex min-h-0 flex-1 flex-col gap-2 overflow-auto pt-2 pb-8">
             {lista.isPending
               ? Array.from({ length: 7 }, (_, i) => (
                   // biome-ignore lint/suspicious/noArrayIndexKey: filas de carga decorativas
@@ -421,7 +421,7 @@ export function Bandeja() {
             <Drawer.Content
               onInteractOutside={dejarPasarAlerta}
               style={{ '--ancho-cajon': verFichaAlLado ? '1180px' : '860px' } as CSSProperties}
-              className="fixed inset-y-3 right-3 z-50 flex w-[min(var(--ancho-cajon),calc(100vw-1.5rem))] flex-col overflow-hidden rounded-[28px] border border-linea bg-papel p-3 text-tinta shadow-[0_30px_80px_-30px_oklch(0.2_0.03_260/0.55)] outline-none"
+              className="fixed inset-y-0 right-0 z-50 flex w-[min(var(--ancho-cajon),calc(100vw-1.5rem))] flex-col overflow-hidden border-l border-linea bg-papel text-tinta outline-none"
             >
               <Drawer.Title className="sr-only">{t.bandeja.titulo}</Drawer.Title>
               <Drawer.Description className="sr-only">{t.atencion.fichaTitulo}</Drawer.Description>

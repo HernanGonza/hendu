@@ -642,7 +642,7 @@ export function Configuracion() {
               <Pestanas.Trigger
                 key={id}
                 value={id}
-                className="flex min-h-11 items-center gap-2 rounded-full px-4 py-2 text-left text-[14px] font-medium text-tinta-suave transition-colors hover:bg-papel-3 hover:text-tinta data-[state=active]:bg-tinta data-[state=active]:text-papel"
+                className="flex min-h-11 items-center gap-2 rounded-control px-4 py-2 text-left text-[14px] font-medium text-tinta-suave transition-colors hover:bg-papel-3 hover:text-tinta data-[state=active]:bg-tinta data-[state=active]:text-papel"
               >
                 {nombre}
               </Pestanas.Trigger>

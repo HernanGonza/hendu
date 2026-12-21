@@ -17,6 +17,7 @@ export const t = {
     organizacion: 'Organización',
     usuario: 'Usuario',
     entrar: 'Entrar',
+    ingresando: 'Ingresando',
     aviso: 'Ingreso de desarrollo: sin contraseña. En producción se usa verificación en dos pasos.',
     productoPorDefecto: 'Plataforma de atención',
     leyenda: 'Atención por mensajería, con cada consulta asentada en su folio.',

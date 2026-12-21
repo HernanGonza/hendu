@@ -1,6 +1,6 @@
 import { useNavigate } from '@tanstack/react-router';
 import { Command } from 'cmdk';
-import { CornerDownLeft, LogOut, Monitor, Moon, PanelLeft, Sun } from 'lucide-react';
+import { CornerDownLeft, LogOut, Monitor, Moon, Sun } from 'lucide-react';
 import { t } from '../textos/es-ar';
 import type { EnlaceNavegacion } from './navegacion';
 import { usePreferenciaModo } from './selector-modo';
@@ -16,13 +16,11 @@ export function PaletaComandos({
   alCambiar,
   enlaces,
   alCerrarSesion,
-  alAlternarRiel,
 }: {
   abierta: boolean;
   alCambiar: (abierta: boolean) => void;
   enlaces: EnlaceNavegacion[];
   alCerrarSesion: () => void;
-  alAlternarRiel: () => void;
 }) {
   const navegar = useNavigate();
   const { pref, siguiente } = usePreferenciaModo();
@@ -73,18 +71,6 @@ export function PaletaComandos({
           <Command.Item value={t.modo.etiqueta} onSelect={siguiente} className={item}>
             <IconoModo className="size-4" strokeWidth={1.5} aria-hidden />
             {t.paleta.cambiarModo(t.modo[pref].toLowerCase())}
-          </Command.Item>
-          <Command.Item
-            value={t.paleta.alternarMenu}
-            onSelect={() => {
-              alCambiar(false);
-              alAlternarRiel();
-            }}
-            className={`${item} max-md:hidden`}
-          >
-            <PanelLeft className="size-4" strokeWidth={1.5} aria-hidden />
-            {t.paleta.alternarMenu}
-            <span className="kbd ml-auto">{t.shell.atajoColapsar}</span>
           </Command.Item>
           <Command.Item
             value={t.paleta.cerrarSesion}

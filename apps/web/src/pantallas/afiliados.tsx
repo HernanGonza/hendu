@@ -156,7 +156,7 @@ export function Afiliados() {
                 aria-hidden
               />
               <Entrada
-                className="h-12 rounded-full pl-11"
+                className="h-12 rounded-control pl-11"
                 value={q}
                 onChange={(e) => setQ(e.target.value)}
                 placeholder={x.buscar}
@@ -167,7 +167,7 @@ export function Afiliados() {
               aria-label={x.filtroEstado}
               value={estado}
               onChange={(e) => setEstado(e.target.value)}
-              className="h-12 w-auto min-w-40 rounded-full max-md:h-12"
+              className="h-12 w-auto min-w-40 rounded-control max-md:h-12"
             >
               <option value="">{`${x.filtroEstado}: ${x.todos}`}</option>
               {estados.map((e) => (
@@ -190,10 +190,7 @@ export function Afiliados() {
           {lista.isSuccess && filas.length > 0 ? (
             <ul className="md:hidden">
               {filas.map((a) => (
-                <li
-                  key={a.id}
-                  className="mb-2 rounded-2xl bg-papel-2 shadow-[0_8px_24px_-18px_oklch(0.25_0.03_260/0.35)]"
-                >
+                <li key={a.id} className="mb-2 rounded-2xl bg-papel-2">
                   <Link
                     to="/afiliados/$id"
                     params={{ id: a.id }}
@@ -290,7 +287,7 @@ export function Afiliados() {
       {junto ? (
         id ? (
           <div className="min-h-0 p-3 lg:pl-0">
-            <div className="h-full min-h-0 overflow-auto rounded-[22px] border border-linea bg-papel-2 px-6 pt-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] shadow-[0_8px_24px_-18px_oklch(0.25_0.03_260/0.35)]">
+            <div className="h-full min-h-0 overflow-auto border border-linea bg-papel-2 px-6 pt-6 pb-[max(1.5rem,env(safe-area-inset-bottom))]">
               <Boton
                 comoHijo
                 variante="fantasma"
@@ -307,7 +304,7 @@ export function Afiliados() {
           </div>
         ) : (
           <div className="hidden min-h-0 p-3 lg:block lg:pl-0">
-            <div className="grid h-full place-items-center rounded-[22px] border border-linea bg-papel-2">
+            <div className="grid h-full place-items-center rounded-control border border-linea bg-papel-2">
               <EstadoVacio ilustracion="ficha" titulo={x.elegirUno} />
             </div>
           </div>
@@ -324,13 +321,13 @@ export function Afiliados() {
             <Drawer.Overlay className="fixed inset-0 z-40 bg-black/30" />
             <Drawer.Content
               onInteractOutside={dejarPasarAlerta}
-              className="fixed inset-y-3 right-3 z-50 flex w-[min(680px,calc(100vw-1.5rem))] flex-col overflow-hidden rounded-[28px] border border-linea bg-papel p-3 text-tinta shadow-[0_30px_80px_-30px_oklch(0.2_0.03_260/0.55)] outline-none"
+              className="fixed inset-y-0 right-0 z-50 flex w-[min(680px,calc(100vw-1.5rem))] flex-col overflow-hidden border-l border-linea bg-papel text-tinta outline-none"
             >
               <Drawer.Title className="sr-only">{et.capitalizar(et.padron)}</Drawer.Title>
               <Drawer.Description className="sr-only">
                 {et.capitalizar(et.padron)}
               </Drawer.Description>
-              <div className="h-full min-h-0 overflow-auto rounded-[22px] border border-linea bg-papel-2 px-6 pt-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] shadow-[0_8px_24px_-18px_oklch(0.25_0.03_260/0.35)]">
+              <div className="h-full min-h-0 overflow-auto bg-papel px-6 pt-6 pb-[max(1.5rem,env(safe-area-inset-bottom))]">
                 {idMostrado ? <FichaAfiliado id={idMostrado} /> : null}
               </div>
             </Drawer.Content>

@@ -8,7 +8,7 @@
 @theme {
   --font-sans: "Geist Variable", ui-sans-serif, system-ui, sans-serif;
   --font-display: "Geist Variable", ui-sans-serif, system-ui, sans-serif;
-  --font-mono: "Geist Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "Geist Mono Variable", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
 
   /* Marca (se reemplazan al ingresar) */
   --color-principal: #334155;
@@ -66,15 +66,23 @@
   --color-sim-burbuja: #d9fdd3;
   --color-sim-texto: #111b21;
 
-  --radius-control: 12px;
-  --radius-tarjeta: 20px;
-  --shadow-canto: 0 2px 0 var(--linea);
+  --radius-control: 2px;
+  --radius-tarjeta: 2px;
+  --shadow-canto: none;
+  /* Escala de radios de Tailwind: esquinas rectas, como la landing */
+  --radius-xs: 1px;
+  --radius-sm: 2px;
+  --radius-md: 2px;
+  --radius-lg: 2px;
+  --radius-xl: 2px;
+  --radius-2xl: 2px;
+  --radius-3xl: 2px;
   /* Materiales de "tecla": relieve claro arriba, canto oscuro abajo */
   --tecla-top: color-mix(in oklab, var(--papel) 70%, white);
   --tecla-bot: var(--papel-3);
   --tecla-hi: oklch(1 0 0 / 0.9);
   --tecla-lo: oklch(0.2 0.02 200 / 0.14);
-  --tecla-sombra: 0 1px 1px oklch(0.2 0.02 200 / 0.14), 0 8px 14px -8px oklch(0.2 0.02 200 / 0.22);
+  --tecla-sombra: none;
 }
 
 /* Modo oscuro: tinta sobre papel invertido. Los estados se reajustan para seguir cumpliendo AA. */
@@ -84,7 +92,7 @@
   --tecla-bot: var(--papel-2);
   --tecla-hi: oklch(1 0 0 / 0.07);
   --tecla-lo: oklch(0 0 0 / 0.5);
-  --tecla-sombra: 0 1px 1px oklch(0 0 0 / 0.55), 0 8px 16px -8px oklch(0 0 0 / 0.7);
+  --tecla-sombra: none;
   --color-ok: #86efac;
   --color-ok-suave: #14301e;
   --color-aviso: #fcd34d;
@@ -116,7 +124,7 @@
   h3 {
     font-family: var(--font-display);
     font-weight: 600;
-    letter-spacing: -0.01em;
+    letter-spacing: -0.03em;
   }
   ::selection {
     background: var(--color-principal);
@@ -185,21 +193,18 @@
   .tecla:active,
   .tecla[aria-pressed="true"] {
     background: var(--papel-2);
-    box-shadow: 0 1px 3px oklch(0.25 0.03 260 / 0.14);
+    border-color: var(--tinta);
   }
-  /* Botón de marca: color pleno con sombra del mismo color */
+  /* Botón de marca: color pleno y plano */
   .tecla-marca {
     background: var(--color-principal);
     color: var(--color-sobre-principal);
-    box-shadow: 0 6px 16px -6px color-mix(in oklab, var(--color-principal) 70%, transparent);
     transition:
       filter 160ms,
-      transform 160ms,
-      box-shadow 160ms;
+      transform 160ms;
   }
   .tecla-marca:hover {
-    filter: brightness(1.07);
-    transform: translateY(-1px);
+    filter: brightness(1.12);
   }
   .tecla-marca:active {
     filter: brightness(0.95);
@@ -228,14 +233,11 @@
     border-color: var(--color-principal);
     outline: none;
   }
-  /* Tarjeta: superficie blanca con borde tenue y sombra suave */
+  /* Tarjeta: superficie plana con filete de 1px */
   .tarjeta {
     background: var(--papel-2);
     border: 1px solid var(--linea);
     border-radius: var(--radius-tarjeta);
-    box-shadow:
-      0 1px 2px oklch(0.25 0.03 260 / 0.04),
-      0 8px 24px -14px oklch(0.25 0.03 260 / 0.14);
   }
   .grano {
     background-image: none;
@@ -250,8 +252,9 @@
   .kbd {
     font-family: var(--font-mono);
     font-size: 11px;
-    border-radius: 6px;
+    border-radius: 2px;
     padding: 1px 6px;
+    border: 1px solid var(--linea);
     background: var(--papel-3);
   }
 }

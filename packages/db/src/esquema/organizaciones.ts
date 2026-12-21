@@ -12,7 +12,7 @@ const marcasDeTiempo = () => ({
     .$onUpdate(() => new Date()),
 });
 
-// Marca blanca: todo lo que ve el usuario sobre la organización sale de esta fila.
+// Todo lo que ve el usuario sobre la organización cliente sale de esta fila.
 // RLS especial: cada organización ve solo la suya; el rol de plataforma ve todas.
 export const organizaciones = pgTable(
   'organizaciones',

@@ -29,7 +29,7 @@ function Cabecera({ titulo, descripcion }: { titulo: string; descripcion?: strin
       </div>
       <Dialog.Close
         aria-label={t.comun.cerrar}
-        className="grid size-9 shrink-0 place-items-center rounded-full bg-papel-3 text-tinta transition-colors hover:bg-linea"
+        className="grid size-9 shrink-0 place-items-center rounded-control bg-papel-3 text-tinta transition-colors hover:bg-linea"
       >
         <X className="size-5" strokeWidth={1.5} aria-hidden />
       </Dialog.Close>
@@ -47,7 +47,7 @@ export function Dialogo({ abierto, alCambiar, titulo, descripcion, children }: P
           onInteractOutside={dejarPasarAlerta}
           className={cn(
             'dialogo fixed top-1/2 left-1/2 z-50 max-h-[90vh] w-[min(32rem,92vw)] -translate-x-1/2 -translate-y-1/2 overflow-auto',
-            'rounded-[28px] border border-linea bg-papel-2 p-6 text-tinta shadow-[0_30px_80px_-30px_oklch(0.2_0.03_260/0.55)]',
+            'rounded-control border border-linea bg-papel-2 p-6 text-tinta',
           )}
         >
           <Cabecera titulo={titulo} descripcion={descripcion} />
@@ -93,9 +93,9 @@ export function Hoja({
         <Dialog.Content
           onInteractOutside={dejarPasarAlerta}
           style={{ width: `min(${ancho}, calc(100vw - 1.5rem))` }}
-          className="hoja fixed inset-y-3 right-3 z-[70] flex flex-col overflow-hidden rounded-[28px] border border-linea bg-papel p-3 text-tinta shadow-[0_30px_80px_-30px_oklch(0.2_0.03_260/0.55)]"
+          className="hoja fixed inset-y-0 right-0 z-[70] flex flex-col overflow-hidden border-l border-linea bg-papel text-tinta"
         >
-          <div className="min-h-0 flex-1 overflow-auto rounded-[22px] border border-linea bg-papel-2 p-6">
+          <div className="min-h-0 flex-1 overflow-auto bg-papel p-6">
             <Cabecera titulo={titulo} descripcion={descripcion} />
             {children}
           </div>

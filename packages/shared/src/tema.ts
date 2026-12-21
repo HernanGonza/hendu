@@ -1,4 +1,4 @@
-// Tokens de tema marca blanca. Los colores de cada organización entran por configuración;
+// Tokens de tema. Los colores de cada organización cliente entran por configuración;
 // acá solo se derivan el texto accesible y las variantes (hover, suave).
 
 export type ModoTema = 'claro' | 'oscuro';
@@ -157,12 +157,13 @@ export function construirTema(
   const CALIDO = 1.0; // ~57°
   const dif = Math.atan2(Math.sin(marca.h - CALIDO), Math.cos(marca.h - CALIDO));
   const _h = croma === 0 ? 1.2 : oscuro ? CALIDO + dif * 0.22 : marca.h;
-  // Superficies frías y limpias (azul-gris muy tenue); la marca solo aparece en el acento.
-  const papel = oscuro ? '#0b0d12' : '#f3f4f7';
-  const papel2 = oscuro ? '#12151c' : '#ffffff';
-  const papel3 = oscuro ? '#1a1e28' : '#eceef3';
-  const tinta = oscuro ? '#eef1f6' : '#0f172a';
-  const tintaSuave = ajustarContraste(oscuro ? '#9aa3b5' : '#5a6376', papel3, 4.8, !oscuro);
+  // Superficies neutras como la landing: blanco y negro con filetes finos. El color de la
+  // organización vive solo en el principal y el acento (ítem activo, botones, avatar).
+  const papel = oscuro ? '#0b0b0c' : '#ffffff';
+  const papel2 = oscuro ? '#111113' : '#fafafa';
+  const papel3 = oscuro ? '#18181b' : '#f4f4f5';
+  const tinta = oscuro ? '#fafafa' : '#0b0b0c';
+  const tintaSuave = ajustarContraste(oscuro ? '#a1a1aa' : '#5e5e66', papel3, 4.8, !oscuro);
   const textoMarca = (color: string) => ajustarContraste(color, papel3, 4.8, !oscuro);
   return {
     '--color-principal': principal,
@@ -179,8 +180,8 @@ export function construirTema(
     '--papel-3': papel3,
     '--tinta': tinta,
     '--tinta-suave': tintaSuave,
-    // Bordes con el color de la organización, apenas mezclado con el fondo para que no pesen.
-    '--linea': mezcla(principal, oscuro ? '#242936' : '#e4e7ee', oscuro ? 0.62 : 0.5),
+    // Filetes neutros de 1px, como los de la landing.
+    '--linea': oscuro ? '#2f2f34' : '#d4d4d8',
   };
 }
 

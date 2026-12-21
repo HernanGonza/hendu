@@ -23,7 +23,7 @@ export function Cajon({
     <Drawer.Root open={abierto} onOpenChange={alCambiar} snapPoints={[0.6, 1]} fadeFromIndex={0}>
       <Drawer.Portal>
         <Drawer.Overlay className="fixed inset-0 z-40 bg-black/50" />
-        <Drawer.Content className="fixed inset-x-0 bottom-0 z-50 mx-auto flex h-full max-h-[96dvh] w-full max-w-[560px] flex-col rounded-t-[var(--radius-tarjeta)] border border-b-0 border-linea bg-papel-2 text-tinta outline-none">
+        <Drawer.Content className="fixed inset-x-0 bottom-0 z-50 mx-auto flex h-full max-h-[96dvh] w-full max-w-[560px] flex-col rounded-t-control border border-b-0 border-linea bg-papel-2 text-tinta outline-none">
           <div aria-hidden className="flex h-6 shrink-0 items-center justify-center">
             <span className="h-1 w-9 rounded-full bg-linea" />
           </div>

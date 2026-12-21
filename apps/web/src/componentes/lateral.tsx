@@ -1,8 +1,7 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { Link, useRouterState } from '@tanstack/react-router';
-import { LayoutPanelLeft, LogOut, Menu, PanelLeftClose, PanelLeftOpen } from 'lucide-react';
-import { motion } from 'motion/react';
-import { useEffect, useState, useSyncExternalStore } from 'react';
+import { LogOut, Menu } from 'lucide-react';
+import { useEffect, useState } from 'react';
 import { Drawer } from 'vaul';
 import { cn } from '../lib/clases';
 import { cerrarSesion, useSesion } from '../lib/sesion';
@@ -10,86 +9,53 @@ import { t } from '../textos/es-ar';
 import { useEnlaces } from './navegacion';
 import { Avatar } from './ui/avatar';
 
-/**
- * Variantes de barra lateral para elegir (inspiradas en shadcn/ui Sidebar, MUI mini variant,
- * Ant Design Sider y el cajón de Kokonut UI). Se cambian con el botón de la barra superior.
+/*
+ * Barra lateral: riel de íconos que se abre sola al pasar el mouse o al enfocar con el teclado
+ * (patrón "animated sidebar"). Los textos siempre están en el DOM —así el nombre accesible no
+ * cambia— y solo se muestran con la barra abierta. Se abre por encima del contenido: no lo empuja.
+ * En pantallas angostas es un cajón (vaul) que se abre desde el botón de menú.
  */
-export const VARIANTES = [
-  { id: 'doble', nombre: 'Doble riel' },
-  { id: 'iconos', nombre: 'Colapsable a íconos' },
-  { id: 'mini', nombre: 'Mini con hover' },
-  { id: 'compacta', nombre: 'Compacta fija' },
-  { id: 'cajon', nombre: 'Cajón' },
-] as const;
-export type Variante = (typeof VARIANTES)[number]['id'];
 
-const CLAVE = 'lateral-variante';
-const oyentes = new Set<() => void>();
-const leer = (): Variante => 'iconos';
-const suscribir = (f: () => void) => {
-  oyentes.add(f);
-  return () => void oyentes.delete(f);
+const ROLES: Record<string, string> = {
+  admin: 'Administración',
+  operadora: 'Operadora',
+  suplente: 'Suplente',
+  area: 'Área',
+  comision: 'Comisión',
 };
 
-export function useVariante() {
-  const variante = useSyncExternalStore(suscribir, leer);
-  const siguiente = () => {
-    const i = VARIANTES.findIndex((x) => x.id === variante);
-    localStorage.setItem(
-      CLAVE,
-      (VARIANTES[(i + 1) % VARIANTES.length] as (typeof VARIANTES)[number]).id,
-    );
-    for (const o of oyentes) o();
-  };
-  return { variante, siguiente };
-}
+/** Texto que aparece al abrir el riel. */
+const texto =
+  'truncate whitespace-nowrap opacity-0 transition-opacity duration-150 group-hover/riel:opacity-100 group-hover/riel:delay-100 group-has-[:focus-visible]/riel:opacity-100 group-has-[:focus-visible]/riel:delay-100';
+/** En el cajón, siempre visible. */
+const textoFijo = 'truncate whitespace-nowrap';
 
-export const anchoLateral = (v: Variante, colapsado: boolean) =>
-  v === 'doble'
-    ? colapsado
-      ? 56
-      : 272
-    : v === 'iconos'
-      ? colapsado
-        ? 96
-        : 288
-      : v === 'mini'
-        ? 96
-        : v === 'compacta'
-          ? 256
-          : 0;
-
-export function BotonVariante() {
-  const { variante, siguiente } = useVariante();
-  const nombre = VARIANTES.find((x) => x.id === variante)?.nombre;
+function Marca({ abierto }: { abierto?: boolean }) {
+  const { organizacion } = useSesion();
   return (
-    <button
-      type="button"
-      onClick={siguiente}
-      title={`Barra lateral: ${nombre}. Clic para cambiar`}
-      className="tecla inline-flex h-8 shrink-0 items-center gap-1.5 rounded-control px-2.5 text-[12px] font-medium focus-visible:outline-principal-texto"
-    >
-      <LayoutPanelLeft className="size-4" strokeWidth={1.5} aria-hidden />
-      <span className="max-lg:sr-only">{nombre}</span>
-    </button>
+    <div className="flex h-14 shrink-0 items-center gap-3 border-b border-linea px-3">
+      <span className="grid size-10 shrink-0 place-items-center overflow-hidden rounded-control bg-principal text-sm font-semibold text-sobre-principal">
+        {organizacion.logoUrl ? (
+          <img src={organizacion.logoUrl} alt="" className="size-10 bg-papel object-contain p-1" />
+        ) : (
+          <span aria-hidden>{organizacion.nombre.trim().charAt(0).toUpperCase()}</span>
+        )}
+      </span>
+      <span
+        className={cn('text-[15px] font-semibold tracking-tight', abierto ? textoFijo : texto)}
+        title={organizacion.nombreProducto}
+      >
+        {organizacion.nombreProducto}
+      </span>
+    </div>
   );
 }
 
-// Los textos siempre están montados: al colapsar se recortan (ancho máximo + opacidad) sin reacomodarse.
-// Al colapsar el texto se desvanece primero y el ancho cierra después; al expandir, al revés.
-const revelar = (expandida: boolean) =>
-  cn(
-    'overflow-hidden whitespace-nowrap ease-[cubic-bezier(0.32,0.72,0,1)] [transition-property:max-width,margin,opacity]',
-    expandida
-      ? '[transition-duration:320ms,320ms,200ms] [transition-delay:0ms,0ms,120ms]'
-      : '[transition-duration:320ms,320ms,110ms] [transition-delay:0ms,0ms,0ms]',
-  );
-
-function Lista({ expandida, alNavegar }: { expandida: boolean; alNavegar?: () => void }) {
+function Lista({ abierto, alNavegar }: { abierto?: boolean; alNavegar?: () => void }) {
   const enlaces = useEnlaces();
   const ruta = useRouterState({ select: (e) => e.location.pathname });
   return (
-    <nav aria-label={t.shell.navegacionPrincipal} className="flex flex-col gap-1 px-3">
+    <nav aria-label={t.shell.navegacionPrincipal} className="flex flex-col gap-1 px-3 py-3">
       {enlaces.map((e) => {
         const activo = ruta === e.a || ruta.startsWith(`${e.a}/`);
         return (
@@ -97,42 +63,26 @@ function Lista({ expandida, alNavegar }: { expandida: boolean; alNavegar?: () =>
             key={e.a}
             to={e.a}
             onClick={alNavegar}
-            aria-label={expandida ? undefined : e.texto}
+            aria-current={activo ? 'page' : undefined}
             className={cn(
-              'group/nav relative flex h-11 items-center rounded-control pl-[14px] text-[14px] transition-colors focus-visible:outline-principal-texto',
-              activo ? 'text-tinta' : 'text-tinta-suave hover:text-tinta',
+              'relative flex h-10 items-center gap-3 rounded-control px-[11px] text-sm transition-colors focus-visible:outline-principal-texto',
+              activo
+                ? 'bg-papel-3 font-medium text-tinta'
+                : 'text-tinta-suave hover:bg-papel-3 hover:text-tinta',
             )}
           >
             {activo ? (
-              <motion.span
-                layoutId="nav-activo"
-                layout="position"
-                className="absolute inset-0 rounded-control bg-papel-2 shadow-[0_1px_2px_oklch(0.25_0.03_260/0.08),0_6px_16px_-8px_oklch(0.25_0.03_260/0.25)] ring-1 ring-linea"
-                transition={{ type: 'spring', stiffness: 420, damping: 34 }}
+              <span
+                aria-hidden
+                className="absolute top-1.5 bottom-1.5 -left-3 w-[3px] bg-principal"
               />
             ) : null}
             <e.icono
-              className={cn('relative size-5 shrink-0', activo && 'text-principal-texto')}
+              className={cn('size-[18px] shrink-0', activo && 'text-principal-texto')}
               strokeWidth={1.6}
               aria-hidden
             />
-            <span
-              className={cn(
-                'relative font-medium',
-                revelar(expandida),
-                expandida ? 'ml-3 max-w-[9rem] opacity-100' : 'ml-0 max-w-0 opacity-0',
-              )}
-            >
-              {e.texto}
-            </span>
-            {expandida ? null : (
-              <span
-                role="tooltip"
-                className="pointer-events-none absolute top-1/2 left-full z-50 ml-3 -translate-y-1/2 translate-x-1 whitespace-nowrap rounded-lg bg-tinta px-2.5 py-1.5 text-xs font-medium text-papel opacity-0 shadow-lg transition-all duration-150 group-hover/nav:translate-x-0 group-hover/nav:opacity-100 group-focus-visible/nav:translate-x-0 group-focus-visible/nav:opacity-100"
-              >
-                {e.texto}
-              </span>
-            )}
+            <span className={abierto ? textoFijo : texto}>{e.texto}</span>
           </Link>
         );
       })}
@@ -140,153 +90,56 @@ function Lista({ expandida, alNavegar }: { expandida: boolean; alNavegar?: () =>
   );
 }
 
-function Pie({ expandida }: { expandida: boolean }) {
+function Pie({ abierto }: { abierto?: boolean }) {
   const { usuario } = useSesion();
   const cliente = useQueryClient();
   return (
-    <div
-      className={cn(
-        'm-3 flex items-center rounded-control bg-papel-3 p-2',
-        expandida ? 'flex-row' : 'flex-col gap-1',
-      )}
-    >
-      <Avatar nombre={usuario.nombre} />
-      <span
-        className={cn(
-          'text-[13px] leading-tight font-medium',
-          revelar(expandida),
-          expandida ? 'mx-3 max-w-[7rem] flex-1 opacity-100' : 'mx-0 h-0 max-w-0 opacity-0',
-        )}
-      >
-        <span className="block w-[7rem] whitespace-normal break-words">{usuario.nombre}</span>
-      </span>
+    <div className="shrink-0 border-t border-linea p-3">
+      <div className="flex items-center gap-3 px-[3px]">
+        <Avatar nombre={usuario.nombre} />
+        <div className={cn('min-w-0 flex-1 leading-tight', abierto ? '' : texto)}>
+          <p className="truncate text-[13px] font-medium" title={usuario.nombre}>
+            {usuario.nombre}
+          </p>
+          <p className="truncate font-mono text-[10.5px] tracking-[0.06em] text-tinta-suave uppercase">
+            {ROLES[usuario.rol] ?? usuario.rol}
+          </p>
+        </div>
+      </div>
       <button
         type="button"
         onClick={() => void cerrarSesion(cliente)}
         aria-label={t.menu.salir}
-        title={t.menu.salir}
-        className="grid size-8 shrink-0 place-items-center rounded-lg text-tinta-suave transition-colors hover:bg-papel-2 hover:text-tinta"
+        className="mt-2 flex h-9 w-full items-center gap-3 rounded-control px-[11px] text-sm text-tinta-suave transition-colors hover:bg-papel-3 hover:text-tinta focus-visible:outline-principal-texto"
       >
-        <LogOut className="size-4" strokeWidth={1.6} aria-hidden />
+        <LogOut className="size-[18px] shrink-0" strokeWidth={1.6} aria-hidden />
+        <span className={abierto ? textoFijo : texto}>{t.menu.salir}</span>
       </button>
     </div>
   );
 }
 
-function Cabecera({ expandida, accion }: { expandida: boolean; accion?: React.ReactNode }) {
+/** Riel de escritorio. Ocupa 64 px en la grilla; al abrirse se superpone al contenido. */
+export function Lateral() {
   const { organizacion } = useSesion();
   return (
-    <div className="flex h-16 shrink-0 items-center pl-[18px]">
-      <span className="grid size-9 shrink-0 place-items-center rounded-control bg-principal text-sm font-semibold text-sobre-principal shadow-[0_6px_16px_-6px_color-mix(in_oklab,var(--color-principal)_70%,transparent)]">
-        {organizacion.nombre.trim().charAt(0).toUpperCase()}
-      </span>
-      <div
-        className={cn(
-          'flex items-center gap-2',
-          revelar(expandida),
-          expandida ? 'ml-3 max-w-[11.5rem] opacity-100' : 'ml-0 max-w-0 opacity-0',
-        )}
-      >
-        <span className="w-[7.75rem] shrink-0 whitespace-normal break-words text-[15px] leading-tight font-semibold tracking-tight">
-          {organizacion.nombreProducto}
-        </span>
-        {accion}
-      </div>
-    </div>
-  );
-}
-
-/** Barra lateral flotante (tarjeta con sombra) para todas las variantes menos "doble". */
-export function Lateral({
-  variante,
-  colapsado,
-  alternar,
-}: {
-  variante: Exclude<Variante, 'doble'>;
-  colapsado: boolean;
-  alternar: () => void;
-}) {
-  const [hover, setHover] = useState(false);
-  if (variante === 'cajon') return null;
-  const expandida =
-    variante === 'compacta' ||
-    (variante === 'iconos' && !colapsado) ||
-    (variante === 'mini' && hover);
-  const ancho =
-    variante === 'iconos'
-      ? cn(
-          'transition-[width] duration-[320ms] ease-[cubic-bezier(0.32,0.72,0,1)]',
-          expandida ? 'w-[264px]' : 'w-[72px]',
-        )
-      : '';
-  const tarjeta =
-    'flex h-full min-h-0 flex-col rounded-[24px] border border-linea bg-papel-2 shadow-[0_1px_2px_oklch(0.25_0.03_260/0.04),0_16px_40px_-20px_oklch(0.25_0.03_260/0.22)]';
-  const contenido = (
-    <>
-      <Cabecera
-        expandida={expandida}
-        accion={
-          variante === 'iconos' ? (
-            <button
-              type="button"
-              onClick={alternar}
-              aria-label={t.shell.colapsar}
-              tabIndex={expandida ? 0 : -1}
-              aria-hidden={expandida ? undefined : true}
-              className="grid size-8 shrink-0 place-items-center rounded-lg text-tinta-suave transition-colors hover:bg-papel-3 hover:text-tinta"
-            >
-              <PanelLeftClose className="size-4" strokeWidth={1.6} aria-hidden />
-            </button>
-          ) : null
-        }
-      />
-      {variante === 'iconos' && !expandida ? (
-        <button
-          type="button"
-          onClick={alternar}
-          aria-label={t.shell.expandir}
-          className="mx-auto mt-1 grid size-9 place-items-center rounded-lg text-tinta-suave transition-colors hover:bg-papel-3 hover:text-tinta"
-        >
-          <PanelLeftOpen className="size-4" strokeWidth={1.6} aria-hidden />
-        </button>
-      ) : null}
-      <div
-        className={cn('min-h-0 flex-1 py-2', expandida ? 'overflow-y-auto' : 'overflow-visible')}
-      >
-        <Lista expandida={expandida} />
-      </div>
-      <Pie expandida={expandida} />
-    </>
-  );
-  if (variante === 'mini')
-    return (
-      <aside
-        id="riel"
-        className="relative hidden w-24 p-3 md:block"
-        onMouseEnter={() => setHover(true)}
-        onMouseLeave={() => setHover(false)}
-        onFocus={() => setHover(true)}
-        onBlur={() => setHover(false)}
-      >
-        <div
-          className={cn(
-            tarjeta,
-            'absolute top-3 bottom-3 left-3 z-30 transition-[width] duration-[320ms] ease-[cubic-bezier(0.32,0.72,0,1)]',
-            hover ? 'w-60' : 'w-[72px]',
-          )}
-        >
-          {contenido}
+    <aside
+      id="riel"
+      aria-label={organizacion.nombre}
+      className="group/riel relative z-30 hidden w-16 shrink-0 md:block"
+    >
+      <div className="absolute inset-y-0 left-0 flex w-16 flex-col overflow-hidden border-r border-linea bg-papel transition-[width,box-shadow] duration-[280ms] ease-[cubic-bezier(0.32,0.72,0,1)] group-has-[:focus-visible]/riel:w-[248px] group-has-[:focus-visible]/riel:shadow-[8px_0_0_0_color-mix(in_oklab,var(--tinta)_6%,transparent)] group-hover/riel:w-[248px] group-hover/riel:shadow-[8px_0_0_0_color-mix(in_oklab,var(--tinta)_6%,transparent)]">
+        <Marca />
+        <div className="min-h-0 flex-1 overflow-y-auto overflow-x-hidden">
+          <Lista />
         </div>
-      </aside>
-    );
-  return (
-    <aside id="riel" className="relative z-20 hidden p-3 md:block">
-      <div className={cn(tarjeta, ancho)}>{contenido}</div>
+        <Pie />
+      </div>
     </aside>
   );
 }
 
-/** Botón de menú + cajón lateral (vaul, como el cajón de Kokonut UI) para la variante "cajón". */
+/** Botón de menú + cajón para pantallas angostas. */
 export function CajonLateral() {
   const [abierto, setAbierto] = useState(false);
   const { organizacion } = useSesion();
@@ -305,14 +158,14 @@ export function CajonLateral() {
       </Drawer.Trigger>
       <Drawer.Portal>
         <Drawer.Overlay className="fixed inset-0 z-40 bg-black/50" />
-        <Drawer.Content className="fixed inset-y-3 left-3 z-50 flex w-72 max-w-[85vw] flex-col rounded-[24px] border border-linea bg-papel-2 text-tinta outline-none">
+        <Drawer.Content className="fixed inset-y-0 left-0 z-50 flex w-72 max-w-[85vw] flex-col border-r border-linea bg-papel text-tinta outline-none">
           <Drawer.Title className="sr-only">{organizacion.nombre}</Drawer.Title>
           <Drawer.Description className="sr-only">{t.shell.navegacionPrincipal}</Drawer.Description>
-          <Cabecera expandida />
-          <div className="min-h-0 flex-1 overflow-y-auto py-3">
-            <Lista expandida alNavegar={() => setAbierto(false)} />
+          <Marca abierto />
+          <div className="min-h-0 flex-1 overflow-y-auto">
+            <Lista abierto alNavegar={() => setAbierto(false)} />
           </div>
-          <Pie expandida />
+          <Pie abierto />
         </Drawer.Content>
       </Drawer.Portal>
     </Drawer.Root>
