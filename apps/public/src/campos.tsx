@@ -68,18 +68,20 @@ export function Permiso({
     <div className="border-t border-linea py-4 first:border-t-0">
       <p className="folio mb-2">{marca}</p>
       {texto ? (
-        <p className="mb-3 rounded-2xl bg-papel-3 px-4 py-3 text-sm text-tinta-suave">{texto}</p>
+        <p className="mb-3 rounded-control border border-linea bg-papel-2 px-4 py-3 text-sm text-tinta-suave">
+          {texto}
+        </p>
       ) : null}
       <label className="flex min-h-12 cursor-pointer items-start gap-3 py-1.5 text-base">
         <span className="relative mt-0.5 size-6 shrink-0">
           <input
             type="checkbox"
-            className="peer size-6 cursor-pointer appearance-none rounded-lg border-[1.5px] border-linea bg-papel-2 checked:border-principal checked:bg-principal"
+            className="peer size-6 cursor-pointer appearance-none rounded-control border border-linea bg-papel checked:border-tinta checked:bg-tinta"
             checked={checked}
             onChange={(e) => onChange(e.target.checked)}
           />
           <Check
-            className="pointer-events-none absolute inset-0 m-auto size-4 text-sobre-principal opacity-0 peer-checked:opacity-100"
+            className="pointer-events-none absolute inset-0 m-auto size-4 text-papel opacity-0 peer-checked:opacity-100"
             strokeWidth={2}
             aria-hidden="true"
           />

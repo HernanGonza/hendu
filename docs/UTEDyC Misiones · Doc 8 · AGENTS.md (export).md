@@ -10,6 +10,11 @@ Este documento se exporta como `AGENTS.md` en la raíz del repositorio. Lo leen 
 
 Plataforma de atención por mensajería de Tacuara. Primer cliente: UTEDyC Misiones, un gremio con unos 1.200 afiliados. Una operadora atiende WhatsApp, Instagram y Messenger desde una bandeja, deriva consultas a áreas y envía avisos. Los datos son sensibles (afiliación sindical, Ley 25.326) y la plataforma es multi-organización.
 
+## Dónde está desplegado
+
+- **Hoy está en Render**, en **comunicaciones.tacuara.com.ar** (https://comunicaciones.tacuara.com.ar). Se despliega con el `Dockerfile` de la raíz: demo en un solo contenedor (PostgreSQL + API que sirve el panel y la página pública compilados + tareas periódicas). Los datos viven en el disco del contenedor: se pierden al redesplegar y se resiembran con datos ficticios.
+- El problema conocido de Render es la inactividad (el servicio se duerme). Se evaluó pasar a Vercel y se **decidió seguir en Render**: Vercel no corre contenedores ni procesos permanentes (el worker usa `setInterval`) y no trae Postgres. No proponer migrar salvo pedido.
+
 ## Leé primero
 
 1. Doc 1 · Producto: qué se construye y qué queda afuera

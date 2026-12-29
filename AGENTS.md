@@ -8,6 +8,11 @@ Plataforma de atención por mensajería, **marca blanca y multi-organización**.
 
 **Producto propio de Tacuara (desde diciembre de 2026):** ya no es marca blanca. La plataforma es un producto de Tacuara que se vende por suscripción, con nombre propio y la leyenda "powered by Tacuara". El nombre del producto está por definir; hasta entonces sale de `APP_NAME` (por defecto "Plataforma de atención"). Cada organización cliente sigue teniendo su propia configuración (nombre, colores, logo, etiquetas) en `organizaciones`: en el código, las semillas, los textos y las pruebas no puede aparecer el nombre, el logo ni los colores de ninguna organización cliente. La marca de Tacuara y la del producto sí van en el código. Una prueba (`tests/marca-blanca.test.ts`) verifica lo de los clientes. Los documentos de `docs/` son la especificación original y pueden nombrar marcas; el producto no.
 
+## Dónde está desplegado
+
+- **Hoy está en Render**, en **comunicaciones.tacuara.com.ar** (https://comunicaciones.tacuara.com.ar). Se despliega con el `Dockerfile` de la raíz: demo en un solo contenedor (PostgreSQL + API que sirve el panel y la página pública compilados + tareas periódicas). Los datos viven en el disco del contenedor: se pierden al redesplegar y se resiembran con datos ficticios.
+- El problema conocido de Render es la inactividad (el servicio se duerme). Se evaluó pasar a Vercel y se **decidió seguir en Render**: Vercel no corre contenedores ni procesos permanentes (el worker usa `setInterval`) y no trae Postgres. No proponer migrar salvo pedido.
+
 ## Leé primero
 
 Los documentos están en `docs/`. Donde un documento nombra a una organización concreta, aplican las reglas de marca blanca de arriba.

@@ -10,3 +10,5 @@ Cada flujo tiene un diagrama y las reglas que lo gobiernan. Las reglas viven en 
 - [05 · Cambio de número](05-cambio-de-numero.md)
 
 Todo se calcula en UTC y se muestra en la zona horaria de cada organización (`organizaciones.zona_horaria`). Los nombres de las personas ("afiliado", "socio", etc.) son etiquetas configurables (`etiquetas_ui`); en el código la entidad es `afiliados`.
+
+Despliegue: Render, en `comunicaciones.tacuara.com.ar` (ver `AGENTS.md`).

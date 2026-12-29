@@ -40,10 +40,10 @@ function referencia(valor: string): string {
 }
 
 const base =
-  'inline-flex h-12 items-center justify-center rounded-full px-6 text-base font-semibold focus-visible:outline-offset-2';
-const primario = `${base} flex-1 bg-principal text-sobre-principal outline-sobre-principal hover:bg-principal-hover disabled:bg-papel-3 disabled:text-tinta-suave`;
+  'inline-flex h-12 items-center justify-center rounded-control px-6 text-base font-medium focus-visible:outline-offset-2';
+const primario = `${base} flex-1 bg-tinta text-papel outline-tinta hover:brightness-125 disabled:border disabled:border-linea disabled:bg-papel disabled:text-tinta-suave`;
 const secundario =
-  'inline-flex h-12 items-center justify-center rounded-full border border-linea bg-papel-2 px-5 text-base font-medium text-tinta hover:bg-papel-3';
+  'inline-flex h-12 items-center justify-center rounded-control border border-linea bg-papel px-5 text-base font-medium text-tinta hover:border-tinta-suave hover:bg-papel-2';
 
 function Pantalla({ children }: { children: ReactNode }) {
   return (
@@ -72,17 +72,15 @@ function Capitulo({
   return (
     <div className="flex flex-col gap-3">
       {numero ? (
-        <p
-          aria-hidden="true"
-          className="font-display text-[56px] leading-none text-principal-texto"
-        >
+        <p aria-hidden="true" className="folio flex items-center gap-2 uppercase tracking-[0.08em]">
+          <span className="size-2 bg-principal" />
           {numero}
         </p>
       ) : null}
       <h1
         ref={refTitulo}
         tabIndex={-1}
-        className="text-balance text-[28px] leading-[1.15] outline-offset-8"
+        className="text-balance text-[28px] font-semibold leading-[1.1] tracking-[-0.03em] outline-offset-8"
       >
         {titulo}
       </h1>
@@ -189,7 +187,7 @@ export function Alta() {
             ) : (
               <ReglaRota className="w-full max-w-[16rem] text-tinta" />
             )}
-            <p className="folio inline-flex w-fit items-center gap-1.5 rounded-full border border-current px-3 py-1 text-peligro">
+            <p className="folio inline-flex w-fit items-center gap-1.5 rounded-control border border-current px-3 py-1 uppercase tracking-[0.06em] text-peligro">
               <AlertTriangle className="size-4" strokeWidth={1.5} aria-hidden="true" />
               {esInvalido ? t.invalidoSello : t.errorCargaSello}
             </p>
@@ -293,7 +291,7 @@ export function Alta() {
                       key={linea}
                       className="flex items-baseline gap-4 border-b border-linea py-3 text-base"
                     >
-                      <span className="font-display text-2xl leading-none text-principal-texto">
+                      <span className="text-2xl font-semibold leading-none tracking-[-0.03em] text-tinta">
                         {String(i + 1).padStart(2, '0')}
                       </span>
                       {linea}
@@ -301,7 +299,9 @@ export function Alta() {
                   ))}
                 </ol>
               </div>
-              <p className="rounded-2xl bg-papel-3 px-4 py-3 text-sm text-tinta">{t.garantia}</p>
+              <p className="rounded-control border border-linea bg-papel-2 px-4 py-3 text-sm text-tinta">
+                {t.garantia}
+              </p>
             </Pantalla>
           ) : null}
 
@@ -365,7 +365,7 @@ export function Alta() {
                 />
                 <div aria-live="polite">
                   {errorEnvio ? (
-                    <div className="flex flex-col gap-2 rounded-2xl bg-papel-3 px-4 py-3">
+                    <div className="flex flex-col gap-2 rounded-control border border-linea bg-papel-2 px-4 py-3">
                       <p className="folio flex items-center gap-1.5 text-peligro">
                         <AlertTriangle className="size-4" strokeWidth={1.5} aria-hidden="true" />
                         {t.selloErrorEnvio}
@@ -388,7 +388,7 @@ export function Alta() {
                 <h1
                   ref={titulo}
                   tabIndex={-1}
-                  className="text-balance text-[28px] leading-[1.15] outline-offset-8"
+                  className="text-balance text-[28px] font-semibold leading-[1.1] tracking-[-0.03em] outline-offset-8"
                 >
                   {t.listoTitulo}
                 </h1>

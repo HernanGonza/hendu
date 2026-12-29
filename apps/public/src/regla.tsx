@@ -12,20 +12,17 @@ export function ReglaAvance({ paso }: { paso: number }) {
         {t.avance(actual, total)}
       </p>
       <div aria-hidden="true">
-        <div className="h-1.5 overflow-hidden rounded-full bg-papel-3">
+        <div className="h-1 overflow-hidden bg-papel-3">
           <motion.div
-            className="h-full origin-left rounded-full bg-principal"
+            className="h-full origin-left bg-tinta"
             initial={false}
             animate={{ scaleX: Math.max(fraccion, 0.04) }}
             transition={{ duration: 0.3, ease: [0.2, 0, 0, 1] }}
           />
         </div>
-        <ol className="mt-2 grid grid-cols-3 text-xs">
+        <ol className="folio mt-2 grid grid-cols-3 uppercase tracking-[0.06em]">
           {t.capitulos.map((nombre, i) => (
-            <li
-              key={nombre}
-              className={i + 1 === actual ? 'font-medium text-tinta' : 'text-tinta-suave'}
-            >
+            <li key={nombre} className={i + 1 === actual ? 'text-tinta' : 'text-tinta-suave'}>
               {String(i + 1).padStart(2, '0')} {nombre}
             </li>
           ))}

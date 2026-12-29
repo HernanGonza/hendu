@@ -15,7 +15,7 @@ function Logo({ marca, grande }: { marca: Marca | null; grande?: boolean }) {
     <img
       src={marca.logoUrl}
       alt=""
-      className={`${grande ? 'size-14' : 'size-9'} shrink-0 rounded-xl border border-linea bg-papel-2 object-contain p-1`}
+      className={`${grande ? 'size-14' : 'size-9'} shrink-0 rounded-control border border-linea bg-papel object-contain p-1`}
     />
   );
 }
@@ -42,32 +42,40 @@ export function Carcasa({
         {t.saltar}
       </a>
 
-      <aside className="relative hidden bg-principal text-sobre-principal lg:sticky lg:top-0 lg:flex lg:h-dvh lg:flex-col lg:justify-between lg:p-12">
+      <aside
+        style={{
+          backgroundImage:
+            'linear-gradient(color-mix(in oklab, var(--papel) 9%, transparent) 1px, transparent 1px), linear-gradient(90deg, color-mix(in oklab, var(--papel) 9%, transparent) 1px, transparent 1px)',
+          backgroundSize: '64px 64px',
+        }}
+        className="relative hidden bg-tinta text-papel lg:sticky lg:top-0 lg:flex lg:h-dvh lg:flex-col lg:justify-between lg:p-12"
+      >
         <div className="flex flex-col gap-8">
+          <p className="folio flex items-center gap-2 uppercase tracking-[0.08em] text-papel/70">
+            <span aria-hidden="true" className="size-2.5 bg-principal" />
+            {t.portadaMeta}
+          </p>
           <Logo marca={marca} grande />
           {marca ? (
-            <p className="text-balance break-words font-display text-5xl leading-[1.04] xl:text-[56px]">
+            <p className="text-balance break-words text-5xl font-semibold leading-[1.04] tracking-[-0.04em] xl:text-[56px]">
               {marca.nombre}
             </p>
           ) : cargando ? (
             <div className="flex flex-col gap-3" aria-hidden="true">
-              <div className="animar-pulso h-12 w-4/5 rounded-2xl bg-sobre-principal/25" />
-              <div className="animar-pulso h-12 w-3/5 bg-sobre-principal/25" />
+              <div className="animar-pulso h-12 w-4/5 bg-papel/20" />
+              <div className="animar-pulso h-12 w-3/5 bg-papel/20" />
             </div>
           ) : null}
         </div>
-        <p className="folio border-t border-sobre-principal pt-3 text-sobre-principal">
-          {t.portadaMeta}
-        </p>
+        <p className="folio border-t border-papel/30 pt-3 text-papel/70">{t.poweredBy}</p>
       </aside>
 
       <div className="flex min-h-dvh flex-col">
         <header className="lg:hidden">
-          <div className="h-1.5 bg-principal" />
-          <div className="mx-5 mb-1 flex items-center gap-3 py-3">
+          <div className="flex items-center gap-3 border-b border-linea px-5 py-3">
             <Logo marca={marca} />
             {marca ? (
-              <p className="min-w-0 text-balance break-words font-display text-lg leading-tight text-principal-texto">
+              <p className="min-w-0 text-balance break-words text-lg font-semibold leading-tight tracking-[-0.02em] text-tinta">
                 {marca.nombre}
               </p>
             ) : cargando ? (

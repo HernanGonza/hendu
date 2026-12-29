@@ -121,6 +121,8 @@ Las reglas de negocio viven en `packages/domain` y no dependen de Express ni de 
 | Pruebas | Datos ficticios | Número de prueba que da Meta |
 | Producción | Reales | Número de UTEDyC |
 
+**Despliegue actual:** la demo está en Render, en `comunicaciones.tacuara.com.ar`, con el `Dockerfile` de la raíz (un solo contenedor con PostgreSQL, API y tareas periódicas). Se decidió seguir en Render; Vercel se descartó porque no corre procesos permanentes ni trae base de datos.
+
 ## Decisiones descartadas
 
 | Opción | Por qué no |
