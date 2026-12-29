@@ -23,12 +23,14 @@ import { PanelContexto } from './panel-contexto';
 import type { DetalleConversacion, ItemBandeja } from './tipos';
 
 const FILTROS = [
+  'abiertas',
   'todas',
   'sin_asignar',
   'urgentes',
   'esperando_area',
   'esperando_afiliado',
   'vencidas',
+  'cerradas',
 ] as const;
 type Filtro = (typeof FILTROS)[number];
 
@@ -37,7 +39,9 @@ const abierta = (estado: ItemBandeja['consulta']['estado']) =>
 
 // Mismas reglas que aplica la API, para contar sin pedir cada filtro por separado.
 const CUMPLE: Record<Filtro, (i: ItemBandeja) => boolean> = {
+  abiertas: (i) => abierta(i.consulta.estado),
   todas: () => true,
+  cerradas: (i) => !abierta(i.consulta.estado),
   sin_asignar: (i) => i.consulta.sinAsignar,
   urgentes: (i) => i.consulta.prioridad === 'urgente' && abierta(i.consulta.estado),
   esperando_area: (i) => i.consulta.estado === 'derivada' || i.consulta.estado === 'escalada',
@@ -181,7 +185,7 @@ export function Bandeja() {
     [],
   );
   const cliente = useQueryClient();
-  const [filtro, setFiltro] = useState<Filtro>('todas');
+  const [filtro, setFiltro] = useState<Filtro>('abiertas');
   const [q, setQ] = useState('');
   const [fichaAbierta, setFichaAbierta] = useState(false);
   const [fichaLado, setFichaLado] = useState(
@@ -194,7 +198,7 @@ export function Bandeja() {
   const buscador = useRef<HTMLInputElement>(null);
   const ahora = useAhora();
   const [raiz, medio] = useAnchoContenedor(720);
-  const cabeAlLado = useMediaQuery('(min-width: 1000px)');
+  const cabeAlLado = useMediaQuery('(min-width: 1280px)');
   const verFichaAlLado = cabeAlLado && fichaLado;
 
   const lista = useQuery({
@@ -273,7 +277,8 @@ export function Bandeja() {
 
   const vacio = (() => {
     if (q.trim() !== '') return <EstadoVacio ilustracion="buscar" titulo={t.vacio.sinResultados} />;
-    if (filtro === 'todas') return <EstadoVacio ilustracion="sobre" titulo={t.vacio.bandeja} />;
+    if (filtro === 'todas' || filtro === 'abiertas')
+      return <EstadoVacio ilustracion="sobre" titulo={t.vacio.bandeja} />;
     return <EstadoVacio ilustracion="regla" titulo={t.bandeja.vacia} />;
   })();
 

@@ -158,7 +158,7 @@ const comercio: DefinicionOrganizacion = {
     mensajeFueraDeHorario:
       'Recibimos tu mensaje. Atendemos de lunes a viernes de 8 a 16 h. Te respondemos apenas abramos. Si es una urgencia, llamá al 0800-555-0100.',
     telefonoUrgencias: '0800-555-0100',
-    cupoAvisosMensual: 2,
+    cupoAvisosMensual: 100,
   },
   textosConsentimiento: {
     atencion: [
@@ -352,7 +352,7 @@ const mutual: DefinicionOrganizacion = {
     mensajeFueraDeHorario:
       'Gracias por escribirnos. Atendemos de lunes a viernes de 9 a 20 h y sábados de 9 a 13 h. Para emergencias en el predio, llamá al 0800-555-0200.',
     telefonoUrgencias: '0800-555-0200',
-    cupoAvisosMensual: 4,
+    cupoAvisosMensual: 100,
   },
   textosConsentimiento: {
     atencion: [

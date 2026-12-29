@@ -42,6 +42,11 @@ export const respuestaReporte = z.object({
     porEstado: z.array(z.object({ estado: z.string(), cantidad })),
   }),
   altas: z.array(z.object({ periodo: z.string(), cantidad })),
+  // Para llenar los filtros sin pedir la configuración (que es solo de administración).
+  opciones: z.object({
+    temas: z.array(z.object({ id: z.string(), nombre: z.string() })),
+    areas: z.array(z.object({ id: z.string(), nombre: z.string() })),
+  }),
 });
 export type RespuestaReporte = z.infer<typeof respuestaReporte>;
 export type ResumenReporte = RespuestaReporte['resumen'];

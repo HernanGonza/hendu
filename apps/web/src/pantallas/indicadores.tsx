@@ -1,5 +1,4 @@
 import type { RespuestaReporte } from '@plataforma/shared';
-import { useQuery } from '@tanstack/react-query';
 import { useNavigate, useSearch } from '@tanstack/react-router';
 import { SlidersHorizontal } from 'lucide-react';
 import {
@@ -26,7 +25,6 @@ import { Hoja } from '../componentes/ui/dialogo';
 import { EncabezadoPanel } from '../componentes/ui/encabezado-panel';
 import { Esqueleto, EstadoError } from '../componentes/ui/estados';
 import { NumeroGrande } from '../componentes/ui/numero-grande';
-import { api } from '../lib/api';
 import { type Agrupar, etiquetaPeriodo } from '../lib/reportes/fechas';
 import { aSearch, type Filtros, leerFiltros } from '../lib/reportes/filtros';
 import { useReporte } from '../lib/reportes/use-reporte';
@@ -145,6 +143,7 @@ function Categorias({
       titulo={titulo}
       datos={{ clase: 'categorias', filas, destacar }}
       inicial="horizontales"
+      tipo="horizontales"
     />
   );
 }
@@ -164,7 +163,8 @@ function Serie({ d, agrupar }: { d: RespuestaReporte; agrupar: Agrupar }) {
           { nombre: ti.resueltas, valores: d.serie.map((p) => p.resueltas) },
         ],
       }}
-      inicial="puntos"
+      inicial="linea"
+      tipo="linea"
       resumen={resumenSerie(ti.graficos.serie, periodos, creadas, 'consultas creadas')}
     />
   );
@@ -179,6 +179,7 @@ function Altas({ d, agrupar }: { d: RespuestaReporte; agrupar: Agrupar }) {
       titulo={ti.graficos.altas}
       datos={{ clase: 'serie', periodos, series: [{ nombre: ti.graficos.altas, valores }] }}
       inicial="barras"
+      tipo="barras"
       resumen={resumenSerie(ti.graficos.altas, periodos, valores, 'altas')}
     />
   );
@@ -306,11 +307,13 @@ function Cuerpo({ d, f }: { d: RespuestaReporte; f: Filtros }) {
                 filas: d.histograma.map((h) => ({ clave: h.tramo, cantidad: h.cantidad })),
               }}
               inicial="barras"
+              tipo="barras"
             />
             <GraficoUniversal
               id="dispersion"
               titulo={ti.graficos.dispersion}
               inicial="dispersion"
+              tipo="dispersion"
               datos={{
                 clase: 'dispersion',
                 ejeX: ti.ejeMensajes,
@@ -430,18 +433,10 @@ export function Indicadores() {
   const dias = (Date.parse(filtros.hasta) - Date.parse(filtros.desde)) / 86_400_000 + 1;
   const invalido = !(dias >= 1 && dias <= 366);
   const q = useReporte(filtros, !invalido);
-  const conf = useQuery({
-    queryKey: ['configuracion'],
-    queryFn: () =>
-      api<{ temas: { id: string; nombre: string }[]; areas: { id: string; nombre: string }[] }>(
-        '/configuracion',
-      ),
-    retry: false,
-  });
   const [hoja, setHoja] = useState(false);
   const registro = useRef(new Map()).current;
-  const temas = conf.data?.temas ?? [];
-  const areas = conf.data?.areas ?? [];
+  const temas = q.data?.opciones.temas ?? [];
+  const areas = q.data?.opciones.areas ?? [];
   const textoFiltros = filtrosComoTexto(filtros, {
     tema: temas.find((x) => x.id === filtros.tema)?.nombre,
     area: areas.find((x) => x.id === filtros.area)?.nombre,

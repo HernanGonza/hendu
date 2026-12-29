@@ -161,7 +161,8 @@ export function MonoRoundedLineChart({
               tick={{ fontSize: 11, fill: 'var(--tinta-suave)' }}
             />
             <YAxis
-              domain={['dataMin - 10', 'dataMax + 10']}
+              domain={[0, 'auto']}
+              allowDecimals={false}
               tickLine={false}
               axisLine={false}
               tick={{ fontSize: 11, fill: 'var(--tinta-suave)' }}

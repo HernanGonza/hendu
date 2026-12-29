@@ -32,6 +32,7 @@ const base = {
   histograma: [{ tramo: '1 a 4 h', cantidad: 1 }],
   avisos: { total: 0, porEstado: [] },
   altas: [],
+  opciones: { temas: [{ id: 't1', nombre: 'Tema' }], areas: [] },
 };
 
 describe('respuestaReporte', () => {

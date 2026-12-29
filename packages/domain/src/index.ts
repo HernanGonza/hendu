@@ -1,5 +1,6 @@
 export * from './avisos/cupo';
 export * from './consentimientos/consentimientos';
+export * from './consultas/agradecimiento';
 export * from './consultas/crear-consulta';
 export * from './consultas/maquina-estados';
 export * from './consultas/mensaje-entrante';

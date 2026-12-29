@@ -50,7 +50,7 @@ export function PanelFiltros({
     <form
       className={
         fila
-          ? 'flex flex-wrap items-center gap-2 [&_label:has(select)]:text-[0px] [&_label:has(input[type=date])]:text-[0px] [&_label:has(select)]:gap-0 [&_select]:text-[13px] [&_input]:text-[13px] [&_select]:h-10 [&_input]:h-10 [&_select]:min-w-32'
+          ? 'flex flex-wrap items-end gap-2 [&_label:has(select)]:gap-1 [&_label:has(input[type=date])]:gap-1 [&_label:has(select)]:font-mono [&_label:has(input[type=date])]:font-mono [&_label:has(select)]:text-[11px] [&_label:has(input[type=date])]:text-[11px] [&_label:has(select)]:font-normal [&_label:has(input[type=date])]:font-normal [&_label:has(select)]:uppercase [&_label:has(input[type=date])]:uppercase [&_label:has(select)]:tracking-[0.06em] [&_label:has(input[type=date])]:tracking-[0.06em] [&_label:has(select)]:text-tinta-suave [&_label:has(input[type=date])]:text-tinta-suave [&_select]:text-[13px] [&_input]:text-[13px] [&_select]:normal-case [&_input]:normal-case [&_select]:tracking-normal [&_input]:tracking-normal [&_select]:text-tinta [&_input]:text-tinta [&_select]:h-10 [&_input]:h-10 [&_select]:min-w-32'
           : 'grid content-start gap-4'
       }
       onSubmit={(e) => e.preventDefault()}

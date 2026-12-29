@@ -105,9 +105,11 @@ export function rutasDeAvisos(ctx: Contexto) {
             estado: e.avisos.estado,
             creadoEn: e.avisos.creadoEn,
             programadoPara: e.avisos.programadoPara,
-            destinatarios: sql<number>`(select count(*) from aviso_destinatarios d where d.aviso_id = ${e.avisos.id})::int`,
-            leidos: sql<number>`(select count(*) from aviso_destinatarios d where d.aviso_id = ${e.avisos.id} and d.estado = 'leido')::int`,
-            fallidos: sql<number>`(select count(*) from aviso_destinatarios d where d.aviso_id = ${e.avisos.id} and d.estado = 'fallido')::int`,
+            // `avisos.id` va escrito a mano: con una sola tabla, Drizzle omite el prefijo y la
+            // columna se confundiría con `d.id` (todos los conteos darían 0).
+            destinatarios: sql<number>`(select count(*) from aviso_destinatarios d where d.aviso_id = avisos.id and d.estado <> 'omitido')::int`,
+            leidos: sql<number>`(select count(*) from aviso_destinatarios d where d.aviso_id = avisos.id and d.estado = 'leido')::int`,
+            fallidos: sql<number>`(select count(*) from aviso_destinatarios d where d.aviso_id = avisos.id and d.estado = 'fallido')::int`,
           })
           .from(e.avisos)
           .orderBy(desc(e.avisos.creadoEn)),
@@ -123,7 +125,18 @@ export function rutasDeAvisos(ctx: Contexto) {
     respuesta.json(
       await ctx.acceso.withOrg(orgId, async (tx) => {
         const { total, aptos } = await elegibles(tx, f);
+        const [{ padron } = { padron: 0 }] = await tx
+          .select({ padron: sql<number>`count(*)::int` })
+          .from(e.afiliados)
+          .where(
+            and(
+              f.zona ? eq(e.afiliados.zona, f.zona) : undefined,
+              f.empleador ? eq(e.afiliados.empleador, f.empleador) : undefined,
+            ),
+          );
         return {
+          padron,
+          sinWhatsapp: Math.max(0, padron - total),
           total,
           conPermiso: aptos.length,
           sinPermiso: total - aptos.length,

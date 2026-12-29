@@ -8,6 +8,7 @@ import {
 } from '@plataforma/db';
 import {
   type Consulta,
+  esCierreDeCortesia,
   estaAbierta,
   evaluarVentana,
   ordenarBandeja,
@@ -25,12 +26,14 @@ import { enviarSaliente } from '../entrante';
 import { exigirRol, ROLES_ATENCION, requiereSesion, sesionDe } from '../sesion';
 
 const FILTROS = [
+  'abiertas',
   'todas',
   'sin_asignar',
   'urgentes',
   'esperando_area',
   'esperando_afiliado',
   'vencidas',
+  'cerradas',
 ] as const;
 
 export function rutasDeBandeja(ctx: Contexto) {
@@ -88,7 +91,8 @@ export function rutasDeBandeja(ctx: Contexto) {
             nombre: afiliado ?? contacto.nombrePerfil ?? 'Contacto sin nombre',
             validado: contacto.estadoValidacion === 'validado',
             extracto: ultimo?.texto ?? '',
-            ultimoEsEntrante: ultimo?.direccion === 'entrante',
+            ultimoEsEntrante:
+              ultimo?.direccion === 'entrante' && !esCierreDeCortesia(ultimo.texto ?? ''),
             ultimoMensajeEn: conv.ultimoMensajeEn,
             consulta: {
               id: principal.id,
@@ -122,6 +126,10 @@ export function rutasDeBandeja(ctx: Contexto) {
     const pasa = (i: (typeof items)[number]) => {
       if (termino && !`${i.nombre} ${i.extracto}`.toLowerCase().includes(termino)) return false;
       switch (filtro) {
+        case 'abiertas':
+          return estaAbierta(i.consulta.estado);
+        case 'cerradas':
+          return !estaAbierta(i.consulta.estado);
         case 'sin_asignar':
           return i.consulta.sinAsignar;
         case 'urgentes':

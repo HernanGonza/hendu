@@ -1,5 +1,6 @@
+import * as e from '@plataforma/db';
 import { CANALES, ESTADOS_CONSULTA, PRIORIDADES } from '@plataforma/shared';
-import { type SQL, sql } from 'drizzle-orm';
+import { asc, eq, type SQL, sql } from 'drizzle-orm';
 import { Router } from 'express';
 import { z } from 'zod';
 import type { Contexto } from '../contexto';
@@ -225,7 +226,7 @@ export function rutasDeReportes(ctx: Contexto) {
                    (extract(epoch from (c.resuelta_en - c.creado_en)) / 3600)::float as horas,
                    c.prioridad::text as prioridad
             from consultas c join conversaciones cv on cv.id = c.conversacion_id
-            where c.resuelta_en is not null
+            where c.resuelta_en is not null and c.resuelta_en >= c.creado_en
               and c.creado_en >= (${desde}::date)::timestamp at time zone ${zona}
               and c.creado_en < ((${hasta}::date) + 1)::timestamp at time zone ${zona}
               ${extra}
@@ -291,6 +292,17 @@ export function rutasDeReportes(ctx: Contexto) {
               porEstado: [...avisosPorEstado],
             },
             altas: [...altas],
+            opciones: {
+              temas: await tx
+                .select({ id: e.temas.id, nombre: e.temas.nombre })
+                .from(e.temas)
+                .where(eq(e.temas.activo, true))
+                .orderBy(asc(e.temas.orden), asc(e.temas.nombre)),
+              areas: await tx
+                .select({ id: e.areas.id, nombre: e.areas.nombre })
+                .from(e.areas)
+                .orderBy(asc(e.areas.nombre)),
+            },
           };
         }),
       );

@@ -12,6 +12,7 @@ Plataforma de atención por mensajería, **marca blanca y multi-organización**.
 
 - **Hoy está en Render**, en **comunicaciones.tacuara.com.ar** (https://comunicaciones.tacuara.com.ar). Se despliega con el `Dockerfile` de la raíz: demo en un solo contenedor (PostgreSQL + API que sirve el panel y la página pública compilados + tareas periódicas). Los datos viven en el disco del contenedor: se pierden al redesplegar y se resiembran con datos ficticios.
 - El problema conocido de Render es la inactividad (el servicio se duerme). Se evaluó pasar a Vercel y se **decidió seguir en Render**: Vercel no corre contenedores ni procesos permanentes (el worker usa `setInterval`) y no trae Postgres. No proponer migrar salvo pedido.
+- **Anti-sueño:** hay un cron en cron-jobs.org que hace GET a `https://comunicaciones.tacuara.com.ar/salud` cada 10 minutos para que Render no duerma el servicio. Si la demo se duerme, revisar ese cron. Es solo una demo para mostrar a un cliente: no se paga Render por ahora.
 
 ## Leé primero
 

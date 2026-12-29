@@ -81,6 +81,17 @@ const CAMINOS: Record<FinalConsulta, readonly EstadoConsulta[]> = {
   reabierta: ['en_atencion', 'resuelta', 'en_atencion'],
 };
 
+// Segundo mensaje de la persona en cada consulta: variado, con pocos agradecimientos.
+const SEGUIMIENTOS = [
+  'Quedo a la espera de novedades, ¿tienen idea de cuándo me avisan?',
+  'Gracias, quedo atento.',
+  'Buen día, ¿pudieron revisar mi caso?',
+  'Les paso el dato por si ayuda: lo necesito antes de fin de mes.',
+  'Adjunto lo que me pidieron, avisen si falta algo.',
+  'Disculpen la insistencia, es bastante urgente para mí.',
+  '¿Me pueden confirmar que recibieron mi consulta?',
+] as const;
+
 const hash = (texto: string) => createHash('sha256').update(texto).digest('hex');
 
 export async function sembrarTodo(opciones: OpcionesSemillas) {
@@ -289,6 +300,8 @@ async function sembrarOrganizacion(
     afiliados.map((a, i) => ({
       id: a.id,
       orgId,
+      // Altas repartidas en unos tres meses, para que el gráfico de altas muestre una curva.
+      creadoEn: hace(24 * (2 + ((i * 11) % 88))),
       numero: String(1000 + i),
       dniCif: cifrador.cifrar(a.dni),
       dniHash: cifrador.hashBuscable(orgId, soloDigitos(a.dni)),
@@ -665,7 +678,7 @@ async function sembrarOrganizacion(
         esc.mensajeSinAsignar ? null : principal.consultaId,
         'entrante',
         'afiliado',
-        'Gracias, quedo atento.',
+        elegir(SEGUIMIENTOS, indice),
         hace(esc.entranteHace),
       );
       if (['esperando_afiliado', 'resuelta', 'cerrada'].includes(esc.estado)) {

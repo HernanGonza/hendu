@@ -63,7 +63,9 @@ export const t = {
     vacia: 'No hay conversaciones con este filtro.',
     sinSeleccion: 'Elegí una conversación para empezar.',
     filtros: {
+      abiertas: 'Abiertas',
       todas: 'Todas',
+      cerradas: 'Resueltas y cerradas',
       sin_asignar: 'Sin asignar',
       urgentes: 'Urgentes',
       esperando_area: 'Esperando área',
@@ -300,7 +302,7 @@ export const t = {
     reabiertas: 'Reabiertas',
     primeraRespuesta: 'Primera respuesta (mediana)',
     resolucion: 'Resolución (mediana)',
-    cumplimiento: 'Plazos cumplidos',
+    cumplimiento: 'Respondidas en plazo',
     sinDato: '—',
     vsAnterior: (variacion: string, anterior: number) =>
       `${variacion} vs. período anterior (${anterior})`,
@@ -390,7 +392,7 @@ export const t = {
     probarAviso: 'Probar aviso',
   },
   atencion: {
-    conteo: (n: number) => (n === 1 ? '1 consulta' : `${n} consultas`),
+    conteo: (n: number) => (n === 1 ? '1 conversación' : `${n} conversaciones`),
     sinResponder: 'Sin responder',
     volverALista: 'Volver a la bandeja',
     verFicha: 'Ficha',

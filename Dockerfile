@@ -1,4 +1,5 @@
 # DESPLEGADO EN RENDER: comunicaciones.tacuara.com.ar. Se decidió seguir en Render (Vercel descartado). Ver AGENTS.md.
+# Anti-sueño: cron en cron-jobs.org, GET /salud cada 10 min.
 # Demo en un solo contenedor: PostgreSQL 16, la API (que sirve el panel y la página pública ya
 # compilados) y las tareas periódicas. Sin worker ni Valkey. Los datos viven en el disco del
 # contenedor: se pierden al redesplegar y se vuelven a sembrar (datos ficticios) al arrancar.

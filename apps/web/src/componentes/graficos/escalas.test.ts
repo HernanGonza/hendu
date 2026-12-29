@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { agruparResto, angulos, escalaLineal, nivelDeIntensidad, ticksBonitos } from './escalas';
+import {
+  agruparResto,
+  angulos,
+  escalaLineal,
+  etiquetasDeNiveles,
+  nivelDeIntensidad,
+  ticksBonitos,
+} from './escalas';
 
 describe('escalas', () => {
   it('escalaLineal mapea dominio a rango y tolera dominio vacío', () => {
@@ -31,5 +38,11 @@ describe('escalas', () => {
     expect(nivelDeIntensidad(0, 10, 4)).toBe(0);
     expect(nivelDeIntensidad(1, 10, 4)).toBe(1);
     expect(nivelDeIntensidad(10, 10, 4)).toBe(4);
+  });
+  it('etiquetasDeNiveles: sin rangos invertidos ni repetidos', () => {
+    expect(etiquetasDeNiveles(3, 4)).toEqual([null, '1', '2', '3']);
+    expect(etiquetasDeNiveles(1, 4)).toEqual([null, null, null, '1']);
+    expect(etiquetasDeNiveles(10, 4)).toEqual(['1–2', '3–5', '6–7', '8–10']);
+    expect(etiquetasDeNiveles(0, 4)).toEqual([null, null, null, null]);
   });
 });

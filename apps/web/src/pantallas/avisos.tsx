@@ -33,7 +33,14 @@ type Datos = {
     fallidos: number;
   }[];
 };
-type Previa = { total: number; conPermiso: number; sinPermiso: number; cupo: Datos['cupo'] };
+type Previa = {
+  padron: number;
+  sinWhatsapp: number;
+  total: number;
+  conPermiso: number;
+  sinPermiso: number;
+  cupo: Datos['cupo'];
+};
 
 const MAX_CARACTERES = 1024;
 const vista = (cuerpo: string, nombre: string, valor: string) =>
@@ -164,6 +171,13 @@ export function Avisos() {
                     <strong className="font-mono">{previa.data.conPermiso}</strong> personas. Quedan
                     afuera <strong className="font-mono">{previa.data.sinPermiso}</strong> que no
                     dieron permiso para recibir avisos.
+                    {previa.data.sinWhatsapp > 0 ? (
+                      <>
+                        {' '}
+                        Otros <strong className="font-mono">{previa.data.sinWhatsapp}</strong> del
+                        padrón ({previa.data.padron}) no tienen WhatsApp vinculado.
+                      </>
+                    ) : null}
                   </p>
                   {costoCupo > 0 ? (
                     <p className="mt-1">Este aviso usa {costoCupo} del cupo mensual.</p>
@@ -235,7 +249,9 @@ export function Avisos() {
               <h2 id="cupo-mes" className="mb-3 text-lg font-semibold tracking-tight text-tinta">
                 {t.avisos.cupo}
               </h2>
-              <p className="font-display text-4xl tabular-nums text-principal-texto">
+              <p
+                className={`font-display text-4xl tabular-nums ${cupo.restante === 0 ? 'text-peligro' : 'text-principal-texto'}`}
+              >
                 {num(cupo.restante)}
               </p>
               <p className="folio mb-2 mt-1 normal-case">

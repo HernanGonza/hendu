@@ -1,6 +1,6 @@
 import { t } from '../../textos/es-ar';
 import { Anuncio, TooltipSvg, TXT, useActivo, useAncho } from './base';
-import { nivelDeIntensidad } from './escalas';
+import { etiquetasDeNiveles, nivelDeIntensidad } from './escalas';
 import { Marco } from './marco';
 import { DIAS_SEMANA, resumenCalor } from './resumen';
 
@@ -27,6 +27,7 @@ export function MapaCalor({
   const [ref, ancho] = useAncho<HTMLDivElement>();
   const mapa = new Map(celdas.map((c) => [`${c.dia}-${c.hora}`, c.cantidad]));
   const max = Math.max(0, ...celdas.map((c) => c.cantidad));
+  const etiquetas = etiquetasDeNiveles(max, NIVELES);
   const total = celdas.reduce((s, c) => s + c.cantidad, 0);
   const { activo, setActivo, propsTeclado } = useActivo(7 * 24, 24);
   const ancha = Math.max(8, (ancho - MI) / 24);
@@ -47,24 +48,26 @@ export function MapaCalor({
       leyenda={
         <ul className="folio mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-tinta">
           <li>{t.indicadores.menos}</li>
-          {OPACIDAD.map((o, i) => (
-            <li key={o} className="flex items-center gap-1">
-              <svg width="14" height="14" aria-hidden="true">
-                <rect
-                  x=".5"
-                  y=".5"
-                  width="13"
-                  height="13"
-                  fill="var(--color-principal-texto)"
-                  fillOpacity={o}
-                  stroke="var(--tinta-suave)"
-                />
-              </svg>
-              {i === 0
-                ? '0'
-                : `${Math.ceil(((i - 1) / NIVELES) * max) + 1}–${Math.ceil((i / NIVELES) * max)}`}
-            </li>
-          ))}
+          {OPACIDAD.map((o, i) => {
+            const etiqueta = i === 0 ? '0' : etiquetas[i - 1];
+            if (!etiqueta) return null;
+            return (
+              <li key={o} className="flex items-center gap-1">
+                <svg width="14" height="14" aria-hidden="true">
+                  <rect
+                    x=".5"
+                    y=".5"
+                    width="13"
+                    height="13"
+                    fill="var(--color-principal-texto)"
+                    fillOpacity={o}
+                    stroke="var(--tinta-suave)"
+                  />
+                </svg>
+                {etiqueta}
+              </li>
+            );
+          })}
           <li>{t.indicadores.mas}</li>
         </ul>
       }

@@ -48,5 +48,22 @@ export function nivelDeIntensidad(valor: number, max: number, niveles: number): 
   return Math.max(1, Math.ceil((valor / max) * niveles));
 }
 
+/**
+ * Etiquetas de la leyenda por nivel (1..niveles), con los mismos cortes que `nivelDeIntensidad`
+ * (el nivel k cubre los enteros hasta floor(k·max/niveles)). Un nivel sin enteros propios es null.
+ */
+export function etiquetasDeNiveles(max: number, niveles: number): (string | null)[] {
+  const tope = Math.max(0, Math.floor(max));
+  const resultado: (string | null)[] = [];
+  let anterior = 0;
+  for (let i = 1; i <= niveles; i++) {
+    const hasta = Math.floor((i / niveles) * tope);
+    const desde = anterior + 1;
+    resultado.push(desde > hasta ? null : desde === hasta ? `${desde}` : `${desde}–${hasta}`);
+    anterior = Math.max(anterior, hasta);
+  }
+  return resultado;
+}
+
 export const fmt = (n: number, dec = 0) =>
   new Intl.NumberFormat('es-AR', { maximumFractionDigits: dec }).format(n);

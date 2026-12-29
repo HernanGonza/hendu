@@ -4,6 +4,7 @@ import { LogOut, Menu } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Drawer } from 'vaul';
 import { cn } from '../lib/clases';
+import { inicialesDe } from '../lib/iniciales';
 import { cerrarSesion, useSesion } from '../lib/sesion';
 import { t } from '../textos/es-ar';
 import { useEnlaces } from './navegacion';
@@ -38,7 +39,7 @@ function Marca({ abierto }: { abierto?: boolean }) {
         {organizacion.logoUrl ? (
           <img src={organizacion.logoUrl} alt="" className="size-10 bg-papel object-contain p-1" />
         ) : (
-          <span aria-hidden>{organizacion.nombre.trim().charAt(0).toUpperCase()}</span>
+          <span aria-hidden>{inicialesDe(organizacion.nombre)}</span>
         )}
       </span>
       <span
