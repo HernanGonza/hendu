@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-export const NOMBRE_PRODUCTO_POR_DEFECTO = 'Plataforma de atención';
+export const NOMBRE_PRODUCTO_POR_DEFECTO = 'Hendu';
 
 export const entornoSchema = z.object({
   NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),

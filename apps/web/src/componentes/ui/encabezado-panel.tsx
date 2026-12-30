@@ -37,6 +37,9 @@ export function EncabezadoPanel({
             nivel === 1 ? 'text-3xl leading-9' : 'text-2xl leading-8',
           )}
         >
+          {nivel === 1 ? (
+            <span aria-hidden="true" className="mr-3 inline-block size-2.5 bg-hendu align-middle" />
+          ) : null}
           {titulo}
         </Titulo>
         {subtitulo ? <p className="mt-1 text-sm text-tinta-suave">{subtitulo}</p> : null}

@@ -67,7 +67,9 @@ export function Carcasa({
             </div>
           ) : null}
         </div>
-        <p className="folio border-t border-papel/30 pt-3 text-papel/70">{t.poweredBy}</p>
+        <p className="folio border-t border-papel/30 pt-3 text-papel/70">
+          {t.poweredBy(marca?.nombreProducto ?? 'Hendu')}
+        </p>
       </aside>
 
       <div className="flex min-h-dvh flex-col">

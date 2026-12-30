@@ -116,7 +116,7 @@ function Seccion({ n, titulo, children }: { n: string; titulo: string; children:
         id={`sec-${n}`}
         className="mb-4 flex items-center gap-3 text-xl font-semibold tracking-tight text-tinta"
       >
-        <span className="grid size-7 place-items-center rounded-control bg-principal-suave text-xs text-principal-texto">
+        <span className="grid size-7 place-items-center rounded-control bg-hendu text-xs font-semibold text-[#0b0b0c]">
           {n}
         </span>
         {titulo}

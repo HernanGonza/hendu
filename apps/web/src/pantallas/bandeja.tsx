@@ -108,7 +108,7 @@ const FilaBandeja = memo(function FilaBandeja({ item, elegida, ahora, zona, abri
         <span className="flex items-baseline gap-2">
           {sinResponder ? (
             <>
-              <span aria-hidden className="size-1.5 shrink-0 self-center bg-acento" />
+              <span aria-hidden className="size-1.5 shrink-0 self-center bg-hendu" />
               <span className="sr-only">{t.atencion.sinResponder}.</span>
             </>
           ) : null}

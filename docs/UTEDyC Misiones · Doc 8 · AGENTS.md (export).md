@@ -10,6 +10,10 @@ Este documento se exporta como `AGENTS.md` en la raíz del repositorio. Lo leen 
 
 Plataforma de atención por mensajería de Tacuara. Primer cliente: UTEDyC Misiones, un gremio con unos 1.200 afiliados. Una operadora atiende WhatsApp, Instagram y Messenger desde una bandeja, deriva consultas a áreas y envía avisos. Los datos son sensibles (afiliación sindical, Ley 25.326) y la plataforma es multi-organización.
 
+## Nombre del producto: Hendu
+
+El producto se llama **Hendu**. Es una palabra guaraní que significa oír, escuchar: no solo percibir un sonido, sino prestar atención a lo que el otro dice. Se pronuncia *jen-dú*, con acento en la última sílaba (la "h" suena como una "j" suave). De la palabra salen *ahendu* ("yo escucho") y *rohendu* ("te escucho"); la frase de marca es **"Rohendu. Te escuchamos."** El guaraní se habla en Misiones, Corrientes y Paraguay, y Tacuara también viene del guaraní. El nombre sale de `APP_NAME` (por defecto "Hendu"). El logo está en diseño y todavía no existe. Dónde se explica el significado: sección "El nombre" de la landing, su pie y el pie de la página pública; **no** en el mensaje de bienvenida de WhatsApp (es de cada organización) ni en el ingreso.
+
 ## Dónde está desplegado
 
 - **Hoy está en Render**, en **comunicaciones.tacuara.com.ar** (https://comunicaciones.tacuara.com.ar). Se despliega con el `Dockerfile` de la raíz: demo en un solo contenedor (PostgreSQL + API que sirve el panel y la página pública compilados + tareas periódicas). Los datos viven en el disco del contenedor: se pierden al redesplegar y se resiembran con datos ficticios.

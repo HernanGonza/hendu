@@ -5,7 +5,7 @@ export const t = {
 
   // Portada
   portadaMeta: 'Validación de datos',
-  poweredBy: 'Powered by Tacuara',
+  poweredBy: (producto: string) => `${producto} · powered by Tacuara`,
   bienvenidaTitulo: (org: string) => `Bienvenido/a a ${org}`,
   bienvenidaTexto:
     'Para ayudarte mejor necesitamos validar tus datos. Son dos pasos y lleva un minuto.',

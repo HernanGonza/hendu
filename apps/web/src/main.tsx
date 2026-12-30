@@ -6,9 +6,11 @@ import { createRoot } from 'react-dom/client';
 import './estilos.css';
 import { Toaster } from './componentes/ui/notificaciones';
 import { aplicarNeutro } from './lib/tema';
+import { fijarTitulo } from './lib/titulo-animado';
 import { router } from './rutas';
 
 aplicarNeutro();
+fijarTitulo(document.title);
 
 const cliente = new QueryClient({
   defaultOptions: {

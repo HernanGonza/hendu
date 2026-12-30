@@ -1,4 +1,6 @@
 import { construirTema, type ModoTema, type Tema } from '@plataforma/shared';
+import { t } from '../textos/es-ar';
+import { fijarTitulo } from './titulo-animado';
 
 export type MarcaOrganizacion = {
   nombre: string;
@@ -41,9 +43,9 @@ let marcaActual: Pick<MarcaOrganizacion, 'colorPrincipal' | 'colorAcento'> | nul
 export function aplicarMarca(marca: MarcaOrganizacion) {
   marcaActual = marca;
   aplicarTema(construirTema(marca, modoEfectivo()), modoEfectivo());
-  document.title = marca.nombreProducto;
+  fijarTitulo(`${marca.nombreProducto} · ${t.ingreso.lemaPestana}`);
   const icono = document.querySelector<HTMLLinkElement>('link[rel="icon"]');
-  if (icono) icono.href = marca.faviconUrl ?? marca.logoUrl ?? 'data:,';
+  if (icono) icono.href = marca.faviconUrl ?? marca.logoUrl ?? '/favicon.svg';
 }
 
 export function cambiarPreferencia(pref: PreferenciaModo) {

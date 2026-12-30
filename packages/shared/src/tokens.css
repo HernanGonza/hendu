@@ -6,6 +6,8 @@
      (con contraste verificado por pruebas); acá solo hay valores neutros de arranque.
    - Estructura: filetes de 1px, reglas dobles, radios 0–2px, un solo "canto de papel" como sombra. */
 @theme {
+  /* Naranja de marca de Hendu: acento del producto (no depende de la organización). */
+  --color-hendu: #ff9d00;
   --font-sans: "Geist Variable", ui-sans-serif, system-ui, sans-serif;
   --font-display: "Geist Variable", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "Geist Mono Variable", ui-monospace, "SF Mono", Menlo, Consolas, monospace;

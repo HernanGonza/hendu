@@ -9,6 +9,8 @@ Papel y tinta, en blanco y negro, como la landing: filetes finos, esquinas recta
 - Esquinas rectas: radio de 2 px en controles y tarjetas (`--radius-control`, `--radius-tarjeta`, y la escala de Tailwind `sm` a `3xl`). Solo son redondos los puntos, el conmutador y las barras de medida.
 - Sin sombras: las superficies son planas. El foco se marca con contorno, no con relieve.
 - Color de la organización solo como acento: ítem activo del menú, logo, botones principales, avatar y burbuja saliente. Sale de la configuración de la organización; el nombre y el color de un cliente no van escritos en el código.
+- Naranja de Hendu (`#ff9d00`, token `--color-hendu`): acento del producto, siempre decorativo (cuadritos, números de sección, puntos, líneas, selección de texto, cargador). Es de Hendu, no de la organización: no cambia con la configuración y no se usa para texto chico sobre blanco por su poco contraste. El color de la organización sigue marcando lo que es de ella.
+- Logo de Hendu: burbuja de chat con una onda de voz de cinco barras naranjas, más la palabra "Hendu" en Geist seminegrita apretada (`componentes/ui/logo-hendu.tsx`). Aparece en la landing y en el panel izquierdo del ingreso; la barra lateral del panel muestra a la organización, no al producto.
 - Tipografía: Geist Variable para el texto y Geist Mono para etiquetas, folios, sellos de estado (cuadrados, en mayúsculas) y atajos. Los títulos van con espaciado apretado.
 - Movimiento: transición de pantalla con desvanecido corto; la barra lateral se abre con animación de ancho; gráficos con entrada y elevación al pasar el mouse.
 

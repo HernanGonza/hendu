@@ -6,7 +6,11 @@ Lo leen Claude Code, Cursor, Codex o cualquier agente antes de tocar el código.
 
 Plataforma de atención por mensajería, **marca blanca y multi-organización**. Una operadora atiende WhatsApp, Instagram y Messenger desde una bandeja, deriva consultas a áreas internas y envía avisos. La usan gremios, mutuales, cooperativas y clubes con socios. Los datos son sensibles (afiliación, Ley 25.326).
 
-**Producto propio de Tacuara (desde diciembre de 2026):** ya no es marca blanca. La plataforma es un producto de Tacuara que se vende por suscripción, con nombre propio y la leyenda "powered by Tacuara". El nombre del producto está por definir; hasta entonces sale de `APP_NAME` (por defecto "Plataforma de atención"). Cada organización cliente sigue teniendo su propia configuración (nombre, colores, logo, etiquetas) en `organizaciones`: en el código, las semillas, los textos y las pruebas no puede aparecer el nombre, el logo ni los colores de ninguna organización cliente. La marca de Tacuara y la del producto sí van en el código. Una prueba (`tests/marca-blanca.test.ts`) verifica lo de los clientes. Los documentos de `docs/` son la especificación original y pueden nombrar marcas; el producto no.
+**Producto propio de Tacuara (desde diciembre de 2026):** ya no es marca blanca. La plataforma es un producto de Tacuara que se vende por suscripción, con nombre propio y la leyenda "powered by Tacuara". El nombre del producto es Hendu (ver abajo) y sale de `APP_NAME`. Cada organización cliente sigue teniendo su propia configuración (nombre, colores, logo, etiquetas) en `organizaciones`: en el código, las semillas, los textos y las pruebas no puede aparecer el nombre, el logo ni los colores de ninguna organización cliente. La marca de Tacuara y la del producto sí van en el código. Una prueba (`tests/marca-blanca.test.ts`) verifica lo de los clientes. Los documentos de `docs/` son la especificación original y pueden nombrar marcas; el producto no.
+
+## Nombre del producto: Hendu
+
+El producto se llama **Hendu**. Es una palabra guaraní que significa oír, escuchar: no solo percibir un sonido, sino prestar atención a lo que el otro dice. Se pronuncia _jen-dú_, con acento en la última sílaba (la "h" suena como una "j" suave). De la palabra salen _ahendu_ ("yo escucho") y _rohendu_ ("te escucho"); la frase de marca es **"Rohendu. Te escuchamos."** El guaraní se habla en Misiones, Corrientes y Paraguay, y Tacuara también viene del guaraní. El nombre sale de `APP_NAME` (por defecto "Hendu"). El logo está en diseño y todavía no existe. Dónde se explica el significado: sección "El nombre" de la landing, su pie y el pie de la página pública; **no** en el mensaje de bienvenida de WhatsApp (es de cada organización) ni en el ingreso.
 
 ## Dónde está desplegado
 
@@ -73,7 +77,7 @@ Antes de empezar: `cp .env.example .env`. El correo de desarrollo es Mailpit (SM
 - Antes de saber la organización (webhook, página pública, resolución por slug o dominio) se usan tres funciones `SECURITY DEFINER` mínimas que devuelven solo `org_id` (y la marca pública), con `search_path = pg_catalog, public`, dueño sin login y `EXECUTE` solo para el rol `app`.
 - Better Auth solo para usuarios, sesiones y TOTP; `miembros` es la fuente de roles.
 - Etiquetas de interfaz ("afiliado", "padrón", "delegación") configurables por organización en `etiquetas_ui`; en el código la entidad es `afiliados`.
-- Dirección visual: blanco y negro con filetes de 1 px, esquinas rectas (2 px), sin sombras y etiquetas en mono, como la landing; el color de la organización solo como acento (ítem activo, logo, botones principales). Claro y oscuro. Detalle en `docs/flujos/07-direccion-visual.md`.
+- Dirección visual: blanco y negro con filetes de 1 px, esquinas rectas (2 px), sin sombras y etiquetas en mono, como la landing; el color de la organización como acento de lo que es suyo (ítem activo, logo, botones principales) y el naranja de Hendu (`--color-hendu`) como acento decorativo del producto. Claro y oscuro. Detalle en `docs/flujos/07-direccion-visual.md`.
 - Barra lateral única: riel de íconos que se abre con hover o foco de teclado, por encima del contenido; cajón en móvil.
 - `/` es la landing para visitantes (la sesión iniciada pasa al panel) y `/ingreso` es el login. La navbar de la landing no es fija y lleva un botón "Volver arriba".
 

@@ -19,8 +19,10 @@ export const t = {
     entrar: 'Entrar',
     ingresando: 'Ingresando',
     aviso: 'Ingreso de desarrollo: sin contraseña. En producción se usa verificación en dos pasos.',
-    productoPorDefecto: 'Plataforma de atención',
-    leyenda: 'Atención por mensajería, con cada consulta asentada en su folio.',
+    productoPorDefecto: 'Hendu',
+    lemaPestana: 'Rohendu, te escuchamos',
+    leyenda:
+      'Atención por mensajería: cada consulta llega a una bandeja y la responde una persona.',
     elegirOrganizacion: 'Elegí una organización',
     elegirUsuario: 'Elegí un usuario',
     registro: 'Registro de ingreso',

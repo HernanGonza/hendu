@@ -28,7 +28,7 @@ function Capitulo({ titulo, children }: { titulo: string; children: React.ReactN
       <h3 className="mb-2 flex items-center gap-2 text-sm font-semibold text-tinta">
         <span
           aria-hidden
-          className="grid size-6 place-items-center rounded-control bg-principal-suave text-xs text-principal-texto"
+          className="grid size-6 place-items-center rounded-control bg-hendu text-xs font-semibold text-[#0b0b0c]"
         >
           {nro}
         </span>

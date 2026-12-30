@@ -1,4 +1,6 @@
-# Plataforma de atención
+# Hendu
+
+_Rohendu. Te escuchamos._ Hendu es una palabra guaraní que significa oír, escuchar (pronunciación: jen-dú).
 
 Producto de Tacuara: atención por mensajería (WhatsApp, Instagram, Messenger), multi-organización.
 

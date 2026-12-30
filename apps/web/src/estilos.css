@@ -364,6 +364,7 @@ MIT License, Copyright (c) dovatgabriel (Gabriel)
 
 /* Ingreso: una línea de lectura recorre la ficha de arriba abajo */
 .ficha-barrido {
+  color: var(--color-hendu);
   position: absolute;
   top: 12.5%;
   right: 18.75%;
@@ -386,4 +387,9 @@ MIT License, Copyright (c) dovatgabriel (Gabriel)
   50% {
     top: 87%;
   }
+}
+
+::selection {
+  background: var(--color-hendu);
+  color: #0b0b0c;
 }

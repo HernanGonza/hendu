@@ -7,6 +7,7 @@ import { Boton } from '../componentes/ui/boton';
 import { Campo, Selector } from '../componentes/ui/campos';
 import { CargadorPuntos } from '../componentes/ui/cargador-puntos';
 import { Ilustracion } from '../componentes/ui/ilustracion';
+import { LogoHendu } from '../componentes/ui/logo-hendu';
 import { Sello } from '../componentes/ui/sello';
 import { mostrarError } from '../lib/alertas';
 import { api } from '../lib/api';
@@ -84,10 +85,13 @@ export function Ingreso() {
         }}
         className="relative flex min-h-56 flex-col justify-between overflow-hidden bg-tinta p-8 text-papel lg:min-h-dvh lg:p-14"
       >
-        <p className="folio flex items-center gap-2 text-papel/70 uppercase tracking-[0.08em]">
-          <span aria-hidden className="size-2.5 bg-principal" />
-          {t.ingreso.registro}
-        </p>
+        <div className="relative flex flex-col gap-6">
+          <LogoHendu alto={34} />
+          <p className="folio flex items-center gap-2 text-papel/70 uppercase tracking-[0.08em]">
+            <span aria-hidden className="size-2.5 bg-hendu" />
+            {t.ingreso.registro}
+          </p>
+        </div>
         <div
           aria-hidden
           className="pointer-events-none absolute -right-12 top-16 hidden text-papel lg:block"
@@ -114,7 +118,10 @@ export function Ingreso() {
           style={tinta}
           className="animar-asentar fixed inset-0 z-50 flex flex-col items-center justify-center gap-14 bg-papel text-tinta"
         >
-          <CargadorPuntos etiqueta={t.ingreso.ingresando} className="[--uib-size:72px]" />
+          <CargadorPuntos
+            etiqueta={t.ingreso.ingresando}
+            className="text-hendu [--uib-size:72px]"
+          />
           <p className="folio uppercase tracking-[0.08em]">
             {t.ingreso.ingresando} · {org?.nombre}
           </p>

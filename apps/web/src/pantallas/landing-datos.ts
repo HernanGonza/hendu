@@ -1,7 +1,8 @@
 /** Datos compartidos por todas las versiones de la landing. */
 
-// TODO: reemplazar por el nombre definitivo del producto.
-export const NOMBRE = '[Nombre]';
+export const NOMBRE = 'Hendu';
+/** Frase de marca: "rohendu" es "te escucho" en guaraní. */
+export const FRASE = 'Rohendu. Te escuchamos.';
 export const INGRESO = '/ingreso';
 // TODO: reemplazar por el correo o formulario de contacto comercial.
 export const CONTACTO = '#contacto';

@@ -16,7 +16,8 @@ import {
   useState,
 } from 'react';
 
-import { CONTACTO, INGRESO, NOMBRE, TACUARA_URL } from './landing-datos';
+import { SimboloHendu } from '../componentes/ui/logo-hendu';
+import { CONTACTO, FRASE, INGRESO, NOMBRE, TACUARA_URL } from './landing-datos';
 import logoTacuara from './tacuara-logo.png';
 
 /* ── helpers ───────────────────────────────────────────────────────────────────── */
@@ -143,20 +144,7 @@ function Odometer({ value, className = '' }: { value: string; className?: string
 /* ── íconos ────────────────────────────────────────────────────────────────────── */
 
 function Logo() {
-  return (
-    <svg className="fd-vlt-logo" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
-      <rect
-        x="1.5"
-        y="1.5"
-        width="21"
-        height="21"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.5"
-      />
-      <path d="M6 8h12M6 12h12M6 16h7" fill="none" stroke="currentColor" strokeWidth="1.5" />
-    </svg>
-  );
+  return <SimboloHendu className="fd-vlt-logo" style={{ width: 32, height: 32 }} />;
 }
 
 function Arrow() {
@@ -436,7 +424,7 @@ function Hero() {
             </span>
             <span className="fd-vlt-mask">
               <span style={retraso(260)}>
-                buen puerto<span className="fd-vlt-dot">.</span>
+                buen <span className="fd-vlt-or">puerto.</span>
               </span>
             </span>
           </h1>
@@ -587,11 +575,11 @@ function Plataforma() {
       <div className="fd-vlt-plat-stick">
         <div className="fd-vlt-wrap fd-vlt-plat-grid">
           <div className="fd-vlt-plat-copy">
-            <p className="fd-vlt-label">02, Plataforma</p>
+            <p className="fd-vlt-label">03, Plataforma</p>
             <h2 className="fd-vlt-h2">
               Una pantalla para
               <br />
-              cada consulta.
+              <span className="fd-vlt-or">cada consulta.</span>
             </h2>
             <ol className="fd-vlt-steps">
               {PASOS.map((s, i) => (
@@ -955,8 +943,10 @@ function Funciones() {
       <div className="fd-vlt-caps-stick">
         <div className="fd-vlt-wrap fd-vlt-caps-head">
           <div>
-            <p className="fd-vlt-label fd-vlt-on-dark">03, Funciones</p>
-            <h2 className="fd-vlt-h2">Seis herramientas. Un solo lugar.</h2>
+            <p className="fd-vlt-label fd-vlt-on-dark">04, Funciones</p>
+            <h2 className="fd-vlt-h2">
+              Seis herramientas. <span className="fd-vlt-or">Un solo lugar.</span>
+            </h2>
           </div>
           <p className="fd-vlt-caps-count" aria-hidden="true">
             <span ref={count}>01</span> / {String(FUNCIONES.length).padStart(2, '0')}
@@ -1084,8 +1074,10 @@ function Cifras() {
     <section className="fd-vlt-stats" aria-label="El producto en cifras">
       <div className="fd-vlt-wrap">
         <div className="fd-vlt-stats-head" data-reveal="">
-          <p className="fd-vlt-label">04, En concreto</p>
-          <h2 className="fd-vlt-h2">Reglas claras, sin letra chica.</h2>
+          <p className="fd-vlt-label">05, En concreto</p>
+          <h2 className="fd-vlt-h2">
+            Reglas claras, <span className="fd-vlt-or">sin letra chica.</span>
+          </h2>
         </div>
         <div className="fd-vlt-stats-grid">
           {CIFRAS.map((s, i) => (
@@ -1128,11 +1120,11 @@ function Seguridad() {
     <section className="fd-vlt-sec" id="seguridad">
       <div className="fd-vlt-wrap fd-vlt-sec-grid">
         <div data-reveal="">
-          <p className="fd-vlt-label">05, Seguridad</p>
+          <p className="fd-vlt-label">06, Seguridad</p>
           <h2 className="fd-vlt-h2">
             Cuidado desde
             <br />
-            el diseño.
+            <span className="fd-vlt-or">el diseño.</span>
           </h2>
         </div>
         <div className="fd-vlt-sec-cols">
@@ -1198,7 +1190,7 @@ function Recorrido() {
     <section className="fd-vlt-quote" aria-label="Un caso típico">
       <div className="fd-vlt-wrap fd-vlt-quote-grid">
         <p className="fd-vlt-label" data-reveal="">
-          06, Un caso típico
+          07, Un caso típico
         </p>
         <figure data-reveal="">
           <blockquote>
@@ -1230,6 +1222,56 @@ function Recorrido() {
   );
 }
 
+function Nombre() {
+  return (
+    <section
+      className="fd-vlt-quote fd-vlt-name"
+      id="nombre"
+      aria-label={`Qué significa ${NOMBRE}`}
+    >
+      <div className="fd-vlt-wrap fd-vlt-quote-grid">
+        <p className="fd-vlt-label" data-reveal="">
+          02, El nombre
+        </p>
+        <div data-reveal="">
+          <p className="fd-vlt-name-word">
+            {NOMBRE}
+            <small>jen-dú · guaraní</small>
+          </p>
+          <p className="fd-vlt-name-def">
+            En guaraní, <b className="fd-vlt-or">hendu</b> es{' '}
+            <span className="fd-vlt-or">oír, escuchar.</span> No es solo percibir un sonido: es
+            prestar atención a lo que el otro dice.
+          </p>
+          <p className="fd-vlt-name-body">
+            Es lo que hace esta plataforma: que una organización pueda escuchar a cada afiliado,
+            aunque sean miles y escriban por canales distintos, y que cada consulta tenga una
+            respuesta escrita por una persona.
+          </p>
+        </div>
+        <dl className="fd-vlt-quote-stats">
+          {[
+            ['ahendu', 'yo escucho'],
+            ['rohendu', 'te escucho'],
+            [
+              'Misiones, Corrientes y Paraguay',
+              'donde se habla guaraní, como el nombre de Tacuara',
+            ],
+          ].map(([k, v], i) => (
+            <div key={k} data-reveal="" style={{ '--i': i } as CSSProperties}>
+              <dt>{k}</dt>
+              <dd>{v}</dd>
+            </div>
+          ))}
+        </dl>
+        <p className="fd-vlt-name-frase" data-reveal="">
+          {FRASE.split('. ')[0]}. <span className="fd-vlt-or">{FRASE.split('. ')[1]}</span>
+        </p>
+      </div>
+    </section>
+  );
+}
+
 /* ── suscripción ───────────────────────────────────────────────────────────────── */
 
 const INCLUYE = [
@@ -1247,8 +1289,10 @@ function Suscripcion() {
       <div className="fd-vlt-wrap">
         <div className="fd-vlt-pricing-head" data-reveal="">
           <div>
-            <p className="fd-vlt-label">07, Suscripción</p>
-            <h2 className="fd-vlt-h2">Una suscripción por organización.</h2>
+            <p className="fd-vlt-label">08, Suscripción</p>
+            <h2 className="fd-vlt-h2">
+              Una suscripción <span className="fd-vlt-or">por organización.</span>
+            </h2>
           </div>
         </div>
         {/* TODO: cuando estén definidos los planes y precios, reemplazar por las tarjetas de cada plan. */}
@@ -1321,8 +1365,10 @@ function Preguntas() {
     <section className="fd-vlt-faq" id="preguntas">
       <div className="fd-vlt-wrap fd-vlt-faq-grid">
         <div data-reveal="">
-          <p className="fd-vlt-label">08, Preguntas</p>
-          <h2 className="fd-vlt-h2">La letra chica, en letra grande.</h2>
+          <p className="fd-vlt-label">09, Preguntas</p>
+          <h2 className="fd-vlt-h2">
+            La letra chica, <span className="fd-vlt-or">en letra grande.</span>
+          </h2>
         </div>
         <div className="fd-vlt-faq-list">
           {PREGUNTAS.map((f, i) => {
@@ -1371,8 +1417,10 @@ function Cierre() {
   return (
     <section className="fd-vlt-cta fd-vlt-grid-bg fd-vlt-grid-dark" id="contacto">
       <div className="fd-vlt-wrap fd-vlt-cta-in" data-reveal="">
-        <p className="fd-vlt-label fd-vlt-on-dark">09, Empezá</p>
-        <h2 className="fd-vlt-cta-h">Atendé mejor.</h2>
+        <p className="fd-vlt-label fd-vlt-on-dark">10, Empezá</p>
+        <h2 className="fd-vlt-cta-h">
+          Atendé <span className="fd-vlt-or">mejor.</span>
+        </h2>
         <p className="fd-vlt-cta-p">
           Mostramos la plataforma con datos ficticios, recorriendo una consulta de punta a punta.
         </p>
@@ -1457,8 +1505,8 @@ function Pie() {
           ))}
         </div>
         <p className="fd-vlt-legal">
-          {NOMBRE} es un producto de Tacuara. Los datos, nombres y cifras que se muestran en esta
-          página son ejemplos ficticios.
+          {NOMBRE}, del guaraní: escuchar. Un producto de Tacuara. Los datos, nombres y cifras que
+          se muestran en esta página son ejemplos ficticios.
         </p>
         <div className="fd-vlt-foot-bot">
           <span>© 2026 Tacuara</span>
@@ -1520,6 +1568,7 @@ export default function Landing() {
       <main>
         <Hero />
         <ParaQuien />
+        <Nombre />
         <Plataforma />
         <Funciones />
         <Cifras />
@@ -1547,6 +1596,7 @@ const css = `
   --fd-dur-3: 420ms;
   --fd-dur-4: 700ms;
 
+  --fd-vlt-orange: #ff9d00;
   --fd-vlt-ink: #0b0b0c;
   --fd-vlt-ink-2: #1c1c1f;
   --fd-vlt-paper: #ffffff;
@@ -1591,6 +1641,8 @@ const css = `
 
 .fd-vlt-wrap { width: 100%; max-width: 1280px; margin: 0 auto; padding: 0 32px; }
 .fd-vlt-mono { font: 500 0.6875rem/1.4 var(--fd-vlt-mono); letter-spacing: 0.08em; text-transform: uppercase; }
+.fd-vlt ::selection { background: var(--fd-vlt-orange); color: var(--fd-vlt-ink); }
+.fd-vlt-label::before { content: ""; display: inline-block; width: 7px; height: 7px; margin-right: 9px; background: var(--fd-vlt-orange); vertical-align: 0.05em; }
 .fd-vlt-label { font: 500 0.75rem/1.4 var(--fd-vlt-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--fd-vlt-mute); }
 .fd-vlt-on-dark { color: var(--fd-vlt-mute-dark); }
 .fd-vlt-h2 { margin-top: 18px; font: 600 clamp(2rem, 4.6vw, 4rem)/1 var(--fd-vlt-sans); letter-spacing: -0.04em; }
@@ -1622,7 +1674,7 @@ const css = `
   font: 500 0.9375rem/1 var(--fd-vlt-sans); letter-spacing: -0.005em; text-decoration: none; white-space: nowrap;
   transition: transform var(--fd-dur-1) var(--fd-ease-out), background-color var(--fd-dur-2) var(--fd-ease-out), color var(--fd-dur-2) var(--fd-ease-out);
 }
-.fd-vlt-btn:hover { background: var(--fd-vlt-ink-2); }
+.fd-vlt-btn:hover { background: var(--fd-vlt-ink-2); box-shadow: inset 0 -2px 0 var(--fd-vlt-orange); }
 .fd-vlt-btn:active { transform: scale(0.96); transition: transform var(--fd-dur-1) var(--fd-ease-out); }
 .fd-vlt-btn .fd-vlt-arrow { transition: transform var(--fd-dur-2) var(--fd-spring); }
 .fd-vlt-btn:hover .fd-vlt-arrow { transform: translateX(3px); }
@@ -1656,6 +1708,7 @@ const css = `
 .fd-vlt-nav-links { display: flex; gap: 28px; margin-right: auto; }
 .fd-vlt-nav-links a, .fd-vlt-nav-signin { font: 450 0.875rem/1 var(--fd-vlt-sans); color: var(--fd-vlt-mute); transition: color var(--fd-dur-1) linear; }
 .fd-vlt-nav-links a:hover, .fd-vlt-nav-signin:hover { color: var(--fd-vlt-ink); }
+.fd-vlt-nav-links a:hover { text-decoration: underline 2px var(--fd-vlt-orange); text-underline-offset: 7px; }
 .fd-vlt-nav-cta { display: flex; align-items: center; gap: 18px; margin-left: auto; }
 .fd-vlt-burger { display: none; width: 40px; height: 40px; position: relative; }
 .fd-vlt-burger span { position: absolute; left: 11px; right: 11px; height: 1.5px; background: var(--fd-vlt-ink); transition: transform var(--fd-dur-3) var(--fd-spring); }
@@ -1674,7 +1727,7 @@ const css = `
 .fd-vlt-h1 { margin-top: 28px; font: 600 clamp(3rem, 7.6vw, 7rem)/0.94 var(--fd-vlt-sans); letter-spacing: -0.055em; color: var(--fd-vlt-ink); }
 .fd-vlt-mask { display: block; overflow: hidden; padding-bottom: 0.06em; margin-bottom: -0.06em; }
 .fd-vlt-mask > span { display: block; animation: fd-vlt-mask var(--fd-dur-4) var(--fd-ease-out) both; animation-delay: var(--d, 0ms); animation-duration: 1000ms; }
-.fd-vlt-dot { color: var(--fd-vlt-mute); }
+.fd-vlt-dot { color: var(--fd-vlt-orange); }
 @keyframes fd-vlt-mask { from { transform: translateY(105%); } to { transform: none; } }
 .fd-vlt-rise { animation: fd-vlt-rise 900ms var(--fd-ease-out) both; animation-delay: var(--d, 0ms); }
 @keyframes fd-vlt-rise { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
@@ -1833,18 +1886,22 @@ const css = `
 .fd-vlt-caps-stick { position: sticky; top: 0; height: 100vh; display: flex; flex-direction: column; justify-content: center; gap: 40px; overflow: hidden; }
 .fd-vlt-caps-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; }
 .fd-vlt-caps-count { font: 500 0.875rem/1 var(--fd-vlt-mono); color: var(--fd-vlt-mute-dark); font-variant-numeric: tabular-nums; }
-.fd-vlt-caps-count span { color: var(--fd-vlt-paper); }
+.fd-vlt-caps-count span { color: var(--fd-vlt-orange); }
 .fd-vlt-caps-track {
   --x: 0px; display: flex; gap: 20px; width: 100%; overflow: visible;
   padding: 0 max(32px, calc((100% - 1280px) / 2 + 32px));
   transform: translate3d(var(--x), 0, 0); will-change: transform; outline-offset: -2px;
 }
 .fd-vlt-cap {
-  flex: 0 0 min(400px, 80vw); display: flex; flex-direction: column; min-height: min(500px, 58vh); padding: 22px;
+  position: relative; flex: 0 0 min(400px, 80vw); display: flex; flex-direction: column; min-height: min(500px, 58vh); padding: 22px;
   border: 1px solid var(--fd-vlt-line-dark); background: var(--fd-vlt-ink-2);
   transition: border-color var(--fd-dur-2) var(--fd-ease-out), background-color var(--fd-dur-2) var(--fd-ease-out);
 }
-.fd-vlt-cap:hover { border-color: rgba(255,255,255,0.4); background: #222226; }
+.fd-vlt-cap:hover { border-color: rgba(255,157,0,0.55); background: #222226; }
+.fd-vlt-cap::before { content: ""; position: absolute; top: -1px; left: -1px; width: 36px; height: 2px; background: var(--fd-vlt-orange); transition: width var(--fd-dur-3) var(--fd-ease-out); }
+.fd-vlt-cap:hover::before { width: calc(100% + 2px); }
+.fd-vlt-cap-top span:first-child { color: var(--fd-vlt-orange); }
+.fd-vlt-cap dl div:first-child dd { color: var(--fd-vlt-orange); }
 .fd-vlt-cap-top { display: flex; justify-content: space-between; color: var(--fd-vlt-mute-dark); }
 .fd-vlt-cap-art { flex: 1; display: grid; place-items: center; min-height: 120px; padding: 18px 0; color: var(--fd-vlt-paper); }
 .fd-vlt-cap-art svg { width: 78%; max-width: 240px; height: auto; }
@@ -1858,7 +1915,7 @@ const css = `
 .fd-vlt-cap dd { text-align: right; font-variant-numeric: tabular-nums; }
 .fd-vlt-cap-end { flex: 0 0 1px; }
 .fd-vlt-caps-progress { position: relative; height: 1px; background: var(--fd-vlt-line-dark); }
-.fd-vlt-caps-progress i { position: absolute; inset: 0; background: var(--fd-vlt-paper); transform-origin: left; transform: scaleX(var(--p)); }
+.fd-vlt-caps-progress i { position: absolute; inset: 0; background: var(--fd-vlt-orange); transform-origin: left; transform: scaleX(var(--p)); }
 
 .fd-vlt-stats { padding: 140px 0 120px; }
 .fd-vlt-stats-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin-top: 64px; border-top: 1px solid var(--fd-vlt-ink); }
@@ -1866,6 +1923,7 @@ const css = `
 .fd-vlt-stat + .fd-vlt-stat { padding-left: 24px; }
 .fd-vlt-stat:last-child { border-right: 0; }
 .fd-vlt-stat .fd-vlt-mono { color: var(--fd-vlt-mute); }
+.fd-vlt-stat .fd-vlt-count { color: var(--fd-vlt-orange); }
 .fd-vlt-count { font: 600 clamp(2.5rem, 4.6vw, 4.25rem)/1 var(--fd-vlt-sans); letter-spacing: -0.05em; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .fd-vlt-stat p { max-width: 22em; font: 400 0.9375rem/1.45 var(--fd-vlt-sans); color: var(--fd-vlt-mute); }
 
@@ -1898,6 +1956,16 @@ const css = `
 .fd-vlt-quote-stats dt { font: 600 1.75rem/1.1 var(--fd-vlt-sans); letter-spacing: -0.035em; }
 .fd-vlt-quote-stats dd { margin-top: 4px; font: 400 0.8125rem/1.4 var(--fd-vlt-sans); color: var(--fd-vlt-mute); }
 
+.fd-vlt-name-word { font: 600 clamp(3.5rem, 10vw, 8rem)/0.95 var(--fd-vlt-sans); letter-spacing: -0.055em; }
+.fd-vlt-name-word small { display: block; margin-top: 14px; font: 500 0.8125rem/1.4 var(--fd-vlt-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--fd-vlt-mute); }
+.fd-vlt-name-def { max-width: 34ch; margin-top: 40px; font: 500 clamp(1.375rem, 2.4vw, 2rem)/1.2 var(--fd-vlt-sans); letter-spacing: -0.025em; }
+.fd-vlt-name-body { max-width: 56ch; margin-top: 20px; font: 400 1rem/1.55 var(--fd-vlt-sans); color: var(--fd-vlt-mute); }
+.fd-vlt-or { color: var(--fd-vlt-orange); }
+.fd-vlt-name .fd-vlt-quote-stats div:nth-child(2) dt { color: var(--fd-vlt-orange); }
+.fd-vlt-name-frase { grid-column: 2; margin-top: 8px; font: 600 clamp(1.75rem, 4vw, 3.25rem)/1.05 var(--fd-vlt-sans); letter-spacing: -0.04em; }
+.fd-vlt-name .fd-vlt-quote-stats { margin-top: 24px; }
+.fd-vlt-name .fd-vlt-quote-stats dt { font-size: 1.375rem; }
+
 .fd-vlt-pricing { padding: 120px 0 140px; border-top: 1px solid var(--fd-vlt-line); }
 .fd-vlt-pricing-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; flex-wrap: wrap; }
 .fd-vlt-plans { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: 56px; border: 1px solid var(--fd-vlt-ink); }
@@ -1917,14 +1985,14 @@ const css = `
 .fd-vlt-plan[data-featured] ul { border-top-color: var(--fd-vlt-line-dark); }
 .fd-vlt-plan li { display: flex; gap: 10px; align-items: flex-start; padding: 11px 0; border-bottom: 1px solid var(--fd-vlt-line); font: 400 0.875rem/1.4 var(--fd-vlt-sans); }
 .fd-vlt-plan[data-featured] li { border-bottom-color: var(--fd-vlt-line-dark); }
-.fd-vlt-check { flex: none; margin-top: 2px; }
+.fd-vlt-check { flex: none; margin-top: 2px; color: var(--fd-vlt-orange); }
 
 .fd-vlt-faq { padding: 120px 0 140px; background: var(--fd-vlt-canvas); border-top: 1px solid var(--fd-vlt-line); }
 .fd-vlt-faq-grid { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); gap: 64px; align-items: start; }
 .fd-vlt-faq-list { border-top: 1px solid var(--fd-vlt-ink); }
 .fd-vlt-faq-item { border-bottom: 1px solid var(--fd-vlt-line-2); }
 .fd-vlt-faq-item button { display: flex; width: 100%; align-items: center; justify-content: space-between; gap: 24px; padding: 24px 0; font: 500 1.1875rem/1.3 var(--fd-vlt-sans); letter-spacing: -0.02em; color: var(--fd-vlt-ink); }
-.fd-vlt-faq-item button i { position: relative; flex: none; width: 14px; height: 14px; }
+.fd-vlt-faq-item button i { color: var(--fd-vlt-orange); position: relative; flex: none; width: 14px; height: 14px; }
 .fd-vlt-faq-item button i::before, .fd-vlt-faq-item button i::after { content: ""; position: absolute; left: 0; right: 0; top: 6.5px; height: 1.5px; background: currentColor; transition: transform var(--fd-dur-3) var(--fd-spring); }
 .fd-vlt-faq-item button i::after { transform: rotate(90deg); }
 .fd-vlt-faq-item[data-open] button i::after { transform: rotate(0deg); }
@@ -1944,13 +2012,13 @@ const css = `
 .fd-vlt-foot-col h4 { font: 500 0.6875rem/1 var(--fd-vlt-mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--fd-vlt-mute-dark); }
 .fd-vlt-foot-col ul { display: grid; gap: 10px; margin-top: 18px; }
 .fd-vlt-foot-col a { font: 400 0.875rem/1.3 var(--fd-vlt-sans); color: #d4d4d8; transition: color var(--fd-dur-1) linear; }
-.fd-vlt-foot-col a:hover { color: #fff; }
+.fd-vlt-foot-col a:hover { color: var(--fd-vlt-orange); }
 .fd-vlt-legal { margin-top: 64px; max-width: 72em; font: 400 0.75rem/1.6 var(--fd-vlt-sans); color: var(--fd-vlt-mute-dark); }
 .fd-vlt-foot-bot { position: relative; z-index: 1; display: flex; flex-wrap: wrap; gap: 12px 32px; justify-content: space-between; margin-top: 32px; padding: 20px 0; border-top: 1px solid var(--fd-vlt-line-dark); font: 400 0.8125rem/1.3 var(--fd-vlt-sans); color: var(--fd-vlt-mute-dark); }
 .fd-vlt-powered { display: inline-flex; align-items: center; gap: 12px; color: var(--fd-vlt-paper); font-size: 1.0625rem; font-weight: 500; }
 .fd-vlt-powered:hover { text-decoration: underline; text-underline-offset: 4px; }
 .fd-vlt-powered img { display: block; width: 36px; height: 36px; object-fit: cover; border-radius: 6px; }
-.fd-vlt-giant { margin-top: 24px; padding: 0 16px; font: 700 clamp(5rem, 22vw, 20rem)/0.74 var(--fd-vlt-sans); letter-spacing: -0.07em; color: transparent; -webkit-text-stroke: 1px rgba(255,255,255,0.22); text-align: center; white-space: nowrap; user-select: none; pointer-events: none; transform: translateY(6%); }
+.fd-vlt-giant { margin-top: 24px; padding: 0 16px; font: 700 clamp(5rem, 22vw, 20rem)/0.74 var(--fd-vlt-sans); letter-spacing: -0.07em; color: transparent; -webkit-text-stroke: 1px rgba(255,157,0,0.3); text-align: center; white-space: nowrap; user-select: none; pointer-events: none; transform: translateY(6%); }
 
 .fd-vlt[data-js] [data-reveal] {
   opacity: 0; transform: translateY(22px);
@@ -1995,7 +2063,7 @@ const css = `
   .fd-vlt-stat:nth-child(3) { padding-left: 0; }
   .fd-vlt-stat:nth-child(n + 3) { border-top: 1px solid var(--fd-vlt-line); padding-top: 18px; margin-top: 18px; }
   .fd-vlt-quote-grid { grid-template-columns: 1fr; }
-  .fd-vlt-quote figure, .fd-vlt-quote-stats { grid-column: 1; }
+  .fd-vlt-quote figure, .fd-vlt-quote-stats, .fd-vlt-name-frase { grid-column: 1; }
   .fd-vlt-plans { grid-template-columns: 1fr; }
   .fd-vlt-plan + .fd-vlt-plan { border-left: 0; border-top: 1px solid var(--fd-vlt-ink); }
 }
