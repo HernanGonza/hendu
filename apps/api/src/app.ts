@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { crearLogger } from '@plataforma/shared';
 import express from 'express';
@@ -12,7 +13,8 @@ import { rutasDeIndicadores } from './rutas/indicadores';
 import { rutasDeReportes } from './rutas/reportes';
 import { rutasDeSesion, rutasDeSesionDeDesarrollo } from './rutas/sesion';
 import { rutasDeSimulador } from './rutas/simulador';
-import { rutasDeValidacion } from './rutas/validacion';
+import { hashDeToken, rutasDeValidacion } from './rutas/validacion';
+import { inyectarVistaPrevia } from './vista-previa';
 
 export function crearApp(ctx?: Contexto) {
   const app = express();
@@ -51,8 +53,22 @@ export function crearApp(ctx?: Contexto) {
     app.use('/assets', express.static(join(web, 'assets'), larga));
     app.use('/alta-assets', express.static(join(publica, 'alta-assets'), larga));
     app.use(express.static(web, { index: false }));
-    app.get('/v/{*token}', (_pedido, respuesta) => {
-      respuesta.sendFile(join(publica, 'index.html'));
+    const acceso = ctx.acceso;
+    const htmlPublica = readFileSync(join(publica, 'index.html'), 'utf8');
+    app.get('/v/{*token}', async (pedido, respuesta) => {
+      // Solo el nombre público de la organización, para la vista previa al compartir el link.
+      const partes = pedido.params.token;
+      const token = Array.isArray(partes) ? partes.join('/') : (partes ?? '');
+      let marca = null;
+      try {
+        marca = await acceso.resolverValidacion(hashDeToken(token));
+      } catch {
+        marca = null;
+      }
+      respuesta
+        .type('html')
+        .set('Cache-Control', 'no-store')
+        .send(inyectarVistaPrevia(htmlPublica, marca?.nombre ?? null, marca?.logo_url));
     });
     app.get(/^\/(?!api\/|socket\.io\/).*/, (_pedido, respuesta) => {
       respuesta.sendFile(join(web, 'index.html'));
